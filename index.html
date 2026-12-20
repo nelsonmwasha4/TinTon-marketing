@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087d3e">
+<title>TINTON MARKET</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5f7f5;color:#17251b}
+header{background:#087d3e;color:white;padding:17px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:bold}
+.tagline{font-size:11px;margin-top:5px}
+.lang{padding:9px;border-radius:7px;border:1px solid white;background:#087d3e;color:white}
+.search{width:100%;padding:13px;margin-top:17px;border:0;border-radius:8px}
+.hero{margin:15px;padding:23px;background:#dff4e5;border-radius:13px}
+.hero h2{color:#087d3e;margin-bottom:8px}
+button{cursor:pointer}
+.primary{background:#087d3e;color:white;padding:12px 18px;border:0;border-radius:8px;margin-top:12px}
+section{padding:15px}
+.form{background:white;margin:15px;padding:16px;border-radius:12px;display:none}
+.form h2{margin-bottom:15px;color:#087d3e}
+label{display:block;font-size:14px;font-weight:bold;margin-top:14px;margin-bottom:7px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:14px;background:white}
+textarea{height:100px;resize:vertical}
+.upload{border:2px dashed #087d3e;border-radius:12px;padding:20px;text-align:center;background:#f3fff6;cursor:pointer}
+.upload img{width:100%;max-height:220px;object-fit:contain;margin-top:10px;border-radius:8px}
+#photo{display:none}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.product{background:white;border-radius:10px;overflow:hidden;border:1px solid #eee}
+.product img{width:100%;height:140px;object-fit:cover;background:#eee}
+.info{padding:10px}
+.info h3{font-size:14px;margin-bottom:7px}
+.price{color:#087d3e;font-weight:bold}
+.details{font-size:12px;color:#666;margin-top:7px;line-height:1.5}
+.contact{display:block;background:#087d3e;color:white;text-align:center;padding:9px;margin-top:10px;border-radius:6px;text-decoration:none;font-size:13px}
+.categories{display:flex;gap:8px;overflow:auto;padding:10px 0}
+.category{padding:9px 13px;border:1px solid #ddd;background:white;border-radius:20px;white-space:nowrap}
+.category.active{background:#087d3e;color:white}
+footer{text-align:center;background:#087d3e;color:white;padding:25px;margin-top:25px}
+@media(min-width:700px){.products{grid-template-columns:repeat(4,1fr)}main{max-width:1100px;margin:auto}}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="top">
+  <div>
+   <div class="logo">TINTON MARKET 🇹🇿</div>
+   <div class="tagline">Nunua. Uza. Ungana na Familia ya Tinton Market.</div>
+  </div>
+  <select class="lang" id="language" onchange="changeLanguage()">
+   <option value="sw">SW</option>
+   <option value="en">EN</option>
+  </select>
+ </div>
+ <input class="search" id="search" placeholder="Tafuta bidhaa..." oninput="renderProducts()">
+</header>
+
+<main>
+
+<div class="hero">
+ <h2 id="welcome">Karibu TINTON MARKET!</h2>
+ <p id="intro">Soko lako la kisasa. Nunua na uza bidhaa mbalimbali.</p>
+ <button class="primary" onclick="openForm()" id="sellButton">+ Uza Bidhaa</button>
+</div>
+
+<div class="form" id="productForm">
+ <h2 id="formTitle">Weka Bidhaa Yako Sokoni</h2>
+
+ <label id="photoLabel">Picha ya bidhaa</label>
+ <label class="upload" for="photo">
+  <span id="uploadText">📷 Bonyeza hapa kuchagua picha kutoka Gallery</span>
+  <input type="file" id="photo" accept="image/*" onchange="previewPhoto(event)">
+  <img id="preview" style="display:none">
+ </label>
+
+ <label id="typeLabel">Aina ya bidhaa</label>
+ <input id="type" placeholder="Mfano: Simu, viatu, nguo...">
+
+ <label id="priceLabel">Bei ya bidhaa (TSh)</label>
+ <input id="price" type="number" min="1" placeholder="Weka bei">
+
+ <label id="regionLabel">Mkoa bidhaa ilipo</label>
+ <select id="region">
+  <option value="">Chagua mkoa</option>
+  <option>Arusha</option>
+  <option>Dar es Salaam</option>
+  <option>Dodoma</option>
+  <option>Geita</option>
+  <option>Iringa</option>
+  <option>Kagera</option>
+  <option>Katavi</option>
+  <option>Kigoma</option>
+  <option>Kilimanjaro</option>
+  <option>Lindi</option>
+  <option>Manyara</option>
+  <option>Mara</option>
+  <option>Mbeya</option>
+  <option>Morogoro</option>
+  <option>Mtwara</option>
+  <option>Mwanza</option>
+  <option>Njombe</option>
+  <option>Pwani</option>
+  <option>Rukwa</option>
+  <option>Ruvuma</option>
+  <option>Shinyanga</option>
+  <option>Simiyu</option>
+  <option>Singida</option>
+  <option>Songwe</option>
+  <option>Tabora</option>
+  <option>Tanga</option>
+ </select>
+
+ <label id="locationLabel">Mahali bidhaa ilipo</label>
+ <input id="location" placeholder="Mfano: Arusha, Njiro">
+
+ <label id="phoneLabel">Namba ya simu</label>
+ <input id="phone" type="tel" placeholder="+255...">
+
+ <label id="descriptionLabel">Maelezo ya bidhaa</label>
+ <textarea id="description" placeholder="Eleza kuhusu bidhaa yako..."></textarea>
+
+ <button class="primary" style="width:100%" onclick="publishProduct()" id="publishButton">
+  CHAPISHA BIDHAA
+ </button>
+
+ <button class="primary" style="width:100%;background:#777" onclick="closeForm()" id="cancelButton">
+  Funga
+ </button>
+</div>
+
+<section>
+ <h3 id="categoryTitle">Makundi ya bidhaa</h3>
+ <div class="categories">
+  <button class="category active" onclick="filter('Zote',this)" data-sw="Zote" data-en="All">Zote</button>
+  <button class="category" onclick="filter('Elektroniki',this)" data-sw="Elektroniki" data-en="Electronics">Elektroniki</button>
+  <button class="category" onclick="filter('Nguo',this)" data-sw="Nguo" data-en="Clothes">Nguo</button>
+  <button class="category" onclick="filter('Nyumbani',this)" data-sw="Nyumbani" data-en="Home">Nyumbani</button>
+  <button class="category" onclick="filter('Chakula',this)" data-sw="Chakula" data-en="Food">Chakula</button>
+  <button class="category" onclick="filter('Nyingine',this)" data-sw="Nyingine" data-en="Other">Nyingine</button>
+ </div>
+</section>
+
+<section>
+ <h3 id="productsTitle">Bidhaa zilizopo</h3>
+ <div class="products" id="products"></div>
+</section>
+
+</main>
+
+<footer>
+ <h3>TINTON MARKET 🇹🇿</h3>
+ <p>Buy. Sell. Join the Tinton Family.</p>
+ <p>© 2026 Tinton Market</p>
+</footer>
+
+<script>
+let products = [];
+try {
+ products = JSON.parse(localStorage.getItem("tinton_products")) || [];
+} catch(e) {
+ products = [];
+}
+
+let selectedImage = "";
+let selectedCategory = "Zote";
+
+const translations = {
+ sw:{
+  welcome:"Karibu TINTON MARKET!",
+  intro:"Soko lako la kisasa. Nunua na uza bidhaa mbalimbali.",
+  sell:"+ Uza Bidhaa",
+  title:"Weka Bidhaa Yako Sokoni",
+  photo:"Picha ya bidhaa",
+  upload:"📷 Bonyeza hapa kuchagua picha kutoka Gallery",
+  type:"Aina ya bidhaa",
+  typeHint:"Mfano: Simu, viatu, nguo...",
+  price:"Bei ya bidhaa (TSh)",
+  priceHint:"Weka bei",
+  region:"Mkoa bidhaa ilipo",
+  regionHint:"Chagua mkoa",
+  location:"Mahali bidhaa ilipo",
+  locationHint:"Mfano: Arusha, Njiro",
+  phone:"Namba ya simu",
+  phoneHint:"+255...",
+  description:"Maelezo ya bidhaa",
+  descriptionHint:"Eleza kuhusu bidhaa yako...",
+  publish:"CHAPISHA BIDHAA",
+  cancel:"Funga",
+  categories:"Makundi ya bidhaa",
+  products:"Bidhaa zilizopo",
+  contact:"Wasiliana na muuzaji",
+  empty:"Hakuna bidhaa zilizopatikana.",
+  required:"Tafadhali jaza taarifa zote na uchague picha.",
+  saved:"Bidhaa imehifadhiwa kwenye kifaa hiki."
+ },
+ en:{
+  welcome:"Welcome to TINTON MARKET!",
+  intro:"Your modern marketplace. Buy and sell different products.",
+  sell:"+ Sell Product",
+  title:"List Your Product",
+  photo:"Product photo",
+  upload:"📷 Tap here to choose a photo from Gallery",
+  type:"Product type",
+  typeHint:"Example: Phone, shoes, clothes...",
+  price:"Product price (TSh)",
+  priceHint:"Enter price",
+  region:"Product region",
+  regionHint:"Select region",
+  location:"Product location",
+  locationHint:"Example: Arusha, Njiro",
+  phone:"Phone number",
+  phoneHint:"+255...",
+  description:"Product description",
+  descriptionHint:"Describe your product...",
+  publish:"PUBLISH PRODUCT",
+  cancel:"Close",
+  categories:"Product categories",
+  products:"Available products",
+  contact:"Contact seller",
+  empty:"No products found.",
+  required:"Please fill all details and select a photo.",
+  saved:"Product saved on this device."
+ }
+};
+
+function changeLanguage(){
+ const t=translations[document.getElementById("language").value];
+ const ids={
+  welcome:"welcome",intro:"intro",sell:"sellButton",
+  title:"formTitle",photo:"photoLabel",type:"typeLabel",
+  price:"priceLabel",region:"regionLabel",
+  location:"locationLabel",phone:"phoneLabel",
+  description:"descriptionLabel",publish:"publishButton",
+  cancel:"cancelButton",categories:"categoryTitle",
+  products:"productsTitle"
+ };
+ Object.keys(ids).forEach(k=>{
+  document.getElementById(ids[k]).textContent=t[k];
+ });
+ document.getElementById("uploadText").textContent=t.upload;
+ document.getElementById("search").placeholder=
+  document.getElementById("language").value==="sw"?"Tafuta bidhaa...":"Search products...";
+ document.getElementById("type").placeholder=t.typeHint;
+ document.getElementById("price").placeholder=t.priceHint;
+ document.getElementById("location").placeholder=t.locationHint;
+ document.getElementById("phone").placeholder=t.phoneHint;
+ document.getElementById("description").placeholder=t.descriptionHint;
+ document.querySelectorAll(".category").forEach(b=>{
+  b.textContent=b.dataset[document.getElementById("language").value];
+ });
+ renderProducts();
+}
+
+function openForm(){
+ document.getElementById("productForm").style.display="block";
+ document.getElementById("productForm").scrollIntoView({behavior:"smooth"});
+}
+
+function closeForm(){
+ document.getElementById("productForm").style.display="none";
+}
+
+function previewPhoto(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Chagua picha pekee.");
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=function(e){
+  const img=new Image();
+  img.onload=function(){
+   const canvas=document.createElement("canvas");
+   const max=1000;
+   const scale=Math.min(1,max/Math.max(img.width,img.height));
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   selectedImage=canvas.toDataURL("image/jpeg",0.72);
+   document.getElementById("preview").src=selectedImage;
+   document.getElementById("preview").style.display="block";
+   document.getElementById("uploadText").textContent="✓ Picha imechaguliwa";
+  };
+  img.src=e.target.result;
+ };
+ reader.readAsDataURL(file);
+}
+
+function publishProduct(){
+ const t=translations[document.getElementById("language").value];
+
+ const product={
+  id:Date.now(),
+  image:selectedImage,
+  name:document.getElementById("type").value.trim(),
+  price:Number(document.getElementById("price").value),
+  region:document.getElementById("region").value,
+  location:document.getElementById("location").value.trim(),
+  phone:document.getElementById("phone").value.trim(),
+  description:document.getElementById("description").value.trim()
+ };
+
+ if(!product.image||!product.name||!product.price||
+ !product.region||!product.location||!product.phone||
+ !product.description){
+  alert(t.required);
+  return;
+ }
+
+ products.unshift(product);
+
+ try{
+  localStorage.setItem("tinton_products",JSON.stringify(products));
+ }catch(e){
+  products.shift();
+  alert("Hifadhi imeshindwa. Nafasi ya browser inaweza kuwa imejaa. Punguza ukubwa wa picha.");
+  return;
+ }
+
+ selectedImage="";
+ document.getElementById("productForm").querySelectorAll("input,textarea,select").forEach(el=>{
+  if(el.id!=="language")el.value="";
+ });
+ document.getElementById("preview").style.display="none";
+ document.getElementById("photo").value="";
+ document.getElementById("uploadText").textContent=t.upload;
+
+ closeForm();
+ renderProducts();
+ alert(t.saved);
+}
+
+function filter(category,button){
+ selectedCategory=category;
+ document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderProducts();
+}
+
+function renderProducts(){
+ const box=document.getElementById("products");
+ const search=document.getElementById("search").value.toLowerCase();
+ const t=translations[document.getElementById("language").value];
+
+ box.innerHTML="";
+
+ const result=products.filter(p=>
+  p.name.toLowerCase().includes(search)||
+  p.description.toLowerCase().includes(search)
+ ).filter(p=>
+  selectedCategory==="Zote"||p.name.toLowerCase().includes(selectedCategory.toLowerCase())
+ );
+
+ if(!result.length){
+  box.textContent=t.empty;
+  return;
+ }
+
+ result.forEach(p=>{
+  const card=document.createElement("div");
+  card.className="product";
+
+  const img=document.createElement("img");
+  img.src=p.image;
+  img.alt=p.name;
+
+  const info=document.createElement("div");
+  info.className="info";
+
+  const name=document.createElement("h3");
+  name.textContent=p.name;
+
+  const price=document.createElement("div");
+  price.className="price";
+  price.textContent="TSh "+Number(p.price).toLocaleString();
+
+  const details=document.createElement("div");
+  details.className="details";
+  details.textContent=p.region+", "+p.location;
+
+  const description=document.createElement("p");
+  description.className="details";
+  description.textContent=p.description;
+
+  const contact=document.createElement("a");
+  contact.className="contact";
+  contact.textContent=t.contact;
+  contact.href="tel:"+p.phone.replace(/[^\d+]/g,"");
+
+  info.append(name,price,details,description,contact);
+  card.append(img,info);
+  box.append(card);
+ });
+}
+
+renderProducts();
+</script>
+</body>
+</html>
