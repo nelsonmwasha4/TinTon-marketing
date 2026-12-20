@@ -4,68 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TinTon Market</title>
-<style>
-:root{--bg:#ffffff;--card:#f2fbf5;--green:#00a844;--light:#2ee66b;--yellow:#ffd21f;--dark:#0b2e1a;--soft:#4a6b57;--border:#cdeed8}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,sans-serif;padding-bottom:78px}
-header{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#fff;border-bottom:2px solid var(--border)}
-.logo{font-size:21px;font-weight:900;color:var(--dark)}.logo span{color:var(--green)}
-#menuBtn{background:none;border:none;color:var(--dark);font-size:30px;cursor:pointer}
-main{max-width:520px;margin:auto;padding:16px}
-.screen{display:none}.screen.active{display:block}
-.hero{background:linear-gradient(135deg,#e6fff0,#fff8d6);border:1px solid var(--border);border-radius:20px;padding:22px}
-.hero h1{margin:0 0 8px;font-size:28px}.hero p{color:var(--soft);line-height:1.5}
-input,select,textarea{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--dark);font-size:15px}
-.btn{background:linear-gradient(180deg,var(--light),var(--green));color:#fff;border:none;border-radius:24px;padding:12px 20px;font-weight:bold;cursor:pointer;width:100%;margin-top:8px}
-.btn-y{background:var(--yellow);color:#111}
-.btn:disabled{background:#ccc;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.tile,.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
-.tile{text-align:center;cursor:pointer;font-weight:bold}.tile div{font-size:32px;margin-bottom:7px}
-.card{margin-top:14px}.price{color:var(--green);font-weight:900;font-size:18px}
-.product-img{font-size:58px;text-align:center;background:#e6fff0;border-radius:14px;padding:18px;overflow:hidden}
-.product-img img{width:100%;height:130px;object-fit:cover;border-radius:10px;display:block}
-.small{color:var(--soft);font-size:13px;line-height:1.5}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
-.chip{white-space:nowrap;background:#fff;color:var(--dark);border:1px solid var(--border);border-radius:20px;padding:8px 14px;cursor:pointer}
-.chip.on{background:var(--green);color:#fff}
-.bottom{position:fixed;left:0;right:0;bottom:0;height:68px;background:#fff;border-top:2px solid var(--border);display:flex;justify-content:space-around;z-index:60}
-.bottom button{background:none;border:none;color:var(--soft);font-size:11px;cursor:pointer}
-.bottom button b{display:block;font-size:22px}
-.bottom button.on{color:var(--green)}
-#overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:none}
-#drawer{position:fixed;top:0;left:-285px;width:265px;height:100%;background:#fff;z-index:100;transition:.3s;overflow-y:auto;padding:16px 0;box-shadow:2px 0 14px rgba(0,0,0,.15)}
-#drawer.open{left:0}
-#drawer button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--dark);padding:13px 20px;font-size:16px;cursor:pointer}
-#drawer button:hover{background:var(--card)}
-.drawer-head{display:flex;justify-content:space-between;padding:0 20px 14px;font-weight:900}
-.badge{background:var(--yellow);color:#111;border-radius:12px;padding:1px 8px;font-size:12px;font-weight:bold}
-.upload-box{border:2px dashed var(--green);border-radius:16px;padding:16px;text-align:center;background:var(--card);margin:10px 0}
-.upload-box img{max-width:100%;max-height:220px;border-radius:12px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chat-head{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 16px;margin-bottom:10px}
-.icon-btn{background:var(--green);color:#fff;border:none;border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer}
-.chat-box{height:330px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
-.msg{max-width:80%;padding:10px 13px;border-radius:16px;margin:8px 0;line-height:1.4;clear:both}
-.msg img{max-width:100%;border-radius:12px;display:block}
-.me{background:var(--green);color:#fff;margin-left:auto}
-.them{background:#fff;border:1px solid var(--border)}
-.ticks{display:block;text-align:right;font-size:11px;margin-top:3px}
-.ticks.read{color:#b3e5ff;font-weight:bold}
-.row{display:flex;gap:8px;align-items:center}.row input{flex:1}
-.row .btn{width:auto}
-#videoBox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;padding:20px}
-#videoBox video{width:100%;max-width:420px;border-radius:18px;background:#000}
-#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--yellow);color:#111;font-weight:bold;padding:12px 18px;border-radius:24px;display:none;z-index:200;text-align:center;max-width:90%}
-.progress{height:14px;background:#e0e0e0;border-radius:10px;overflow:hidden}
-.progress div{height:100%;background:linear-gradient(90deg,var(--light),var(--green));width:0%}
-h2{margin:6px 0 4px}
-</style>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header>
-  <div class="logo">TINTON <span>MARKET</span></div>
+  <img src="logo.svg" alt="TinTon Market" style="height:42px">
   <button id="menuBtn">☰</button>
 </header>
 
@@ -133,7 +78,6 @@ h2{margin:6px 0 4px}
 <section id="post" class="screen">
   <h2>📤 Post Bidhaa</h2>
   <p class="small">Pakia picha ya bidhaa, kisha jaza taarifa zote kwa kuandika.</p>
-
   <div class="upload-box">
     <div id="preview"><div style="font-size:52px">🖼️</div><p class="small">Bado hujachagua picha</p></div>
     <div class="two">
@@ -143,7 +87,6 @@ h2{margin:6px 0 4px}
     <input type="file" id="galleryInput" accept="image/*" hidden onchange="previewPhoto(this)">
     <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden onchange="previewPhoto(this)">
   </div>
-
   <input id="pName" placeholder="Bidhaa inaitwaje? Mfano: Simu Tecno Spark 20">
   <input id="pType" placeholder="Aina ya bidhaa. Mfano: Simu, Mavazi, Chakula">
   <input id="pPrice" type="number" placeholder="Bei ya bidhaa kwa TSh">
@@ -271,205 +214,6 @@ h2{margin:6px 0 4px}
 
 <div id="toast"></div>
 
-<script>
-let products=[
- {name:"Simu Tecno Spark",type:"Simu",price:285000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"📱",photo:""},
- {name:"Viatu vya Kukimbia",type:"Mavazi",price:65000,region:"Arusha",area:"Sanawari",phone:"07XX XXX XXX",emoji:"👟",photo:""},
- {name:"Headphones Bluetooth",type:"Simu",price:45000,region:"Mwanza",area:"Nyamagana",phone:"07XX XXX XXX",emoji:"🎧",photo:""},
- {name:"Mkoba wa Ngozi",type:"Mavazi",price:55000,region:"Arusha",area:"Moshono",phone:"07XX XXX XXX",emoji:"👜",photo:""},
- {name:"Asali Halisi 1L",type:"Chakula",price:18000,region:"Manyara",area:"Babati",phone:"07XX XXX XXX",emoji:"🍯",photo:""},
- {name:"Taa ya Sola",type:"Nyumbani",price:32000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"💡",photo:""}
-];
-let cart=[],orders=[],tokens=0,activeCat="Zote",lang="sw",uploadedPhoto="",videoStream=null;
-const MIN_WITHDRAW=11000;
-let notifs=["🎉 Karibu TinTon Market! Kituo cha Kimandolu kimefunguliwa.","🪙 Nunua leo upate cashback ya token."];
-const articles=[
- ["Jinsi ya kuuza kwenye TinTon","Piga picha nzuri, andika bei sahihi, peleka bidhaa kituoni baada ya kupata agizo."],
- ["Kukagua bidhaa kabla ya kulipa","Fika kituoni, fungua mzigo mbele ya mhudumu, ukiridhika ndipo ulipe."],
- ["Token na Cashback","Token 11,000 ni TSh 10,000. Zikifika kiwango hicho, zitoe kwenda kwenye simu yako."],
- ["Usalama wa mzigo wako","Kila mzigo una lebo na namba ya agizo, na mhudumu ana kitambulisho."]
-];
-
-function money(n){return "TSh "+Math.round(n).toLocaleString()}
-function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2800)}
-function go(id){
- document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('on',b.dataset.nav===id));
- closeDrawer();window.scrollTo(0,0);
-}
-function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').style.display='none'}
-document.getElementById('menuBtn').onclick=()=>{document.getElementById('drawer').classList.add('open');document.getElementById('overlay').style.display='block'};
-document.getElementById('closeMenu').onclick=closeDrawer;
-document.getElementById('overlay').onclick=closeDrawer;
-
-function cardHTML(p,i){
- let visual=p.photo?`<img src="${p.photo}">`:p.emoji;
- return `<div class="card" style="margin-top:0">
- <div class="product-img">${visual}</div>
- <b>${p.name}</b>
- <div class="small">🏷️ ${p.type}<br>📍 ${p.area}, ${p.region}<br>📞 ${p.phone}</div>
- <p class="price">${money(p.price)}</p>
- <button class="btn" onclick="addCart(${i})">🛒 Nunua</button>
- <button class="btn btn-y" onclick="chatSeller('${p.name.replace(/'/g,"")}')">💬 Chat na Muuzaji</button></div>`;
-}
-function renderProducts(){
- let q=(document.getElementById('search').value||"").toLowerCase();
- let list=products.map((p,i)=>({p,i})).filter(x=>
-  (activeCat==="Zote"||x.p.type===activeCat)&&
-  (x.p.name+" "+x.p.type+" "+x.p.region+" "+x.p.area).toLowerCase().includes(q));
- document.getElementById('products').innerHTML=list.length?
-  list.map(x=>cardHTML(x.p,x.i)).join(""):'<p class="small">Hakuna bidhaa iliyopatikana.</p>';
- document.getElementById('bestProducts').innerHTML=products.slice(0,4).map((p,i)=>cardHTML(p,i)).join("");
-}
-function renderChips(){
- let cats=["Zote",...new Set(products.map(p=>p.type))];
- document.getElementById('chips').innerHTML=cats.map(c=>
-  `<button class="chip ${c===activeCat?'on':''}" onclick="activeCat='${c}';renderChips();renderProducts()">${c}</button>`).join("");
-}
-function searchFromHome(v){document.getElementById('search').value=v;go('market');renderProducts()}
-function addCart(i){cart.push(products[i]);updateCart();toast("✅ "+products[i].name+" imewekwa kikapuni")}
-function updateCart(){
- document.getElementById('cartCount').textContent=cart.length;
- document.getElementById('cartTotal').textContent=money(cart.reduce((s,p)=>s+p.price,0));
-}
-function checkout(){
- if(!cart.length){toast("🧺 Kikapu chako ni tupu");return}
- let total=cart.reduce((s,p)=>s+p.price,0);
- let earned=Math.round(total*0.02*1.1);
- tokens+=earned;
- orders.unshift({items:cart.map(p=>p.name).join(", "),total,
-  station:document.getElementById('station').value,status:"Inasafirishwa 🚚"});
- cart=[];updateCart();renderOrders();updateWallet();
- notifs.unshift("📦 Agizo lako limepokelewa. Tutakujulisha likifika "+orders[0].station+".");
- renderNotifs();
- toast("🎉 Agizo limekamilika! Cashback: token "+earned.toLocaleString());
- go('orders');
-}
-function renderOrders(){
- document.getElementById('orderBadge').textContent=orders.length;
- document.getElementById('orderList').innerHTML=orders.length?
-  orders.map((o,i)=>`<div class="card"><b>Agizo #${orders.length-i}</b>
-   <p class="small">${o.items}</p><p class="price">${money(o.total)}</p>
-   <p class="small">📍 Kituo: ${o.station}<br>Hali: ${o.status}</p>
-   <button class="btn" onclick="orders[${i}].status='Imekamilika ✅';renderOrders();toast('Asante 🙏')">✅ Nimepokea na Kukagua</button></div>`).join("")
-  :'<p class="small">Bado huna agizo.</p>';
-}
-
-function previewPhoto(input){
- let file=input.files[0];if(!file)return;
- let reader=new FileReader();
- reader.onload=e=>{
-   uploadedPhoto=e.target.result;
-   document.getElementById('preview').innerHTML=`<img src="${uploadedPhoto}"><p class="small">✅ Picha imepakiwa</p>`;
- };
- reader.readAsDataURL(file);
-}
-function postProduct(){
- let name=pName.value.trim(),type=pType.value.trim(),price=+pPrice.value,
-     region=pRegion.value.trim(),area=pArea.value.trim(),phone=pPhone.value.trim();
- if(!uploadedPhoto){toast("🖼️ Pakia picha kutoka Gallery au Camera kwanza");return}
- if(!name||!type||!price||!region||!area||!phone){toast("⚠️ Jaza sehemu zote: jina, aina, bei, mkoa, sehemu na namba ya simu");return}
- products.unshift({name,type,price,region,area,phone,emoji:"🛍️",photo:uploadedPhoto});
- activeCat="Zote";renderChips();renderProducts();
- uploadedPhoto="";
- document.getElementById('preview').innerHTML='<div style="font-size:52px">🖼️</div><p class="small">Bado hujachagua picha</p>';
- [pName,pType,pPrice,pRegion,pArea,pPhone,pDesc].forEach(el=>el.value="");
- toast("🎉 Bidhaa yako imechapishwa sokoni!");go('market');
-}
-
-function requestDriver(){
- if(!dFrom.value.trim()||!dTo.value.trim()){toast("⚠️ Jaza mzigo unatoka wapi na unapelekwa wapi");return}
- driverResult.innerHTML=`<div class="card"><b>✅ Ombi limepokelewa</b>
-  <p class="small">Kutoka: ${dFrom.value}<br>Kwenda: ${dTo.value}<br>Dereva wa TinTon atakupigia simu.</p></div>`;
- notifs.unshift("🚚 Ombi lako la dereva limepokelewa.");renderNotifs();
-}
-function renderArticles(){
- articlesEl=document.getElementById('articles');
- articlesEl.innerHTML=articles.map(a=>`<div class="card"><b>📖 ${a[0]}</b><p class="small">${a[1]}</p></div>`).join("");
-}
-
-function chatSeller(product){
- document.getElementById('chatName').textContent="Muuzaji: "+product;
- go('chat');
- addMsg("them","Habari 👋 Unaiulizia bidhaa: "+product+". Karibu uulize chochote.");
-}
-function addMsg(who,html){
- let box=document.getElementById('chatBox');
- let id="m"+Date.now();
- let ticks=who==="me"?`<span class="ticks" id="${id}">✓ Imetumwa</span>`:"";
- box.innerHTML+=`<div class="msg ${who}">${html}${ticks}</div>`;
- box.scrollTop=box.scrollHeight;
- if(who==="me"){
-   setTimeout(()=>{let t=document.getElementById(id);if(t)t.textContent="✓✓ Imefika"},600);
-   setTimeout(()=>{let t=document.getElementById(id);if(t){t.textContent="✓✓ Imesomwa";t.classList.add('read')}},1400);
- }
-}
-function sendChat(){
- let input=document.getElementById('chatInput'),text=input.value.trim();
- if(!text)return;
- addMsg("me",text);input.value="";
- setTimeout(()=>addMsg("them","Asante kwa ujumbe wako 🙏 Nitakujibu hivi karibuni."),1800);
-}
-function sendChatPhoto(input){
- let file=input.files[0];if(!file)return;
- let reader=new FileReader();
- reader.onload=e=>{
-   addMsg("me",`<img src="${e.target.result}">`);
-   setTimeout(()=>addMsg("them","Nimeiona picha yako 🖼️ Asante!"),1800);
- };
- reader.readAsDataURL(file);
-}
-async function startVideo(){
- document.getElementById('videoName').textContent=document.getElementById('chatName').textContent;
- document.getElementById('videoBox').style.display='flex';
- try{
-   videoStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-   document.getElementById('myVideo').srcObject=videoStream;
- }catch(e){toast("📷 Ruhusu camera na microphone ili video call ifanye kazi")}
-}
-function endVideo(){
- if(videoStream)videoStream.getTracks().forEach(t=>t.stop());
- document.getElementById('videoBox').style.display='none';
- toast("📵 Simu imekatwa");
-}
-
-function renderNotifs(){
- document.getElementById('notifBadge').textContent=notifs.length;
- document.getElementById('notifList').innerHTML=notifs.length?
-  notifs.map(n=>`<div class="card">${n}</div>`).join(""):'<p class="small">Hakuna taarifa mpya.</p>';
-}
-function clearNotifs(){notifs=[];renderNotifs();toast("🔔 Taarifa zote zimesomwa")}
-
-function updateWallet(){
- document.getElementById('tokens').textContent=tokens.toLocaleString();
- document.getElementById('tokensHome').textContent=tokens.toLocaleString();
- document.getElementById('tokenValue').textContent=money(tokens/1.1);
- document.getElementById('tokenBar').style.width=Math.min(100,tokens/MIN_WITHDRAW*100)+"%";
- let left=MIN_WITHDRAW-tokens;
- document.getElementById('tokenLeft').textContent=left>0?
-  "Zimebaki token "+left.toLocaleString()+" kufikia kiwango cha kutoa.":
-  "✅ Umefikia kiwango. Unaweza kutoa pesa sasa.";
- document.getElementById('withdrawBtn').disabled=tokens<MIN_WITHDRAW;
-}
-function withdraw(){
- let phone=document.getElementById('withdrawPhone').value.trim();
- if(tokens<MIN_WITHDRAW){toast("🪙 Token hazijafika 11,000");return}
- if(!phone){toast("📞 Andika namba ya simu ya kupokea pesa");return}
- let amount=Math.floor(tokens/1.1);
- let network=document.getElementById('network').value;
- tokens=0;updateWallet();
- notifs.unshift("💸 "+money(amount)+" imetumwa kwenda "+network+" namba "+phone+".");
- renderNotifs();
- toast("🎉 "+money(amount)+" inaingia kwenye "+network+" yako: "+phone);
-}
-function saveAccount(){
- if(nameInput.value.trim())document.getElementById('accName').textContent=nameInput.value.trim();
- toast("💾 Akaunti imehifadhiwa");
-}
-function toggleLang(){lang=lang==="sw"?"en":"sw";toast(lang==="sw"?"🌐 Lugha: Kiswahili":"🌐 Language: English")}
-
-renderChips();renderProducts();renderArticles();renderNotifs();updateWallet();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
