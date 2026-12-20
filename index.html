@@ -113,7 +113,20 @@
 
 <section id="library" class="screen">
   <h2>📚 Library</h2>
+  <p class="small">Bonyeza kitabu kukisoma ukurasa kwa ukurasa.</p>
   <div id="articles"></div>
+</section>
+
+<section id="reader" class="screen">
+  <button class="btn" style="width:auto" onclick="go('library')">⬅️ Rudi Library</button>
+  <h2 id="readerTitle" style="margin-top:14px"></h2>
+  <p class="small" id="readerMeta"></p>
+  <div class="reader-page" id="readerPage"></div>
+  <div class="reader-nav">
+    <button class="btn" id="prevPageBtn" onclick="changePage(-1)">⬅️ Nyuma</button>
+    <b id="pageNumber"></b>
+    <button class="btn btn-y" id="nextPageBtn" onclick="changePage(1)">Mbele ➡️</button>
+  </div>
 </section>
 
 <section id="orders" class="screen">
@@ -193,6 +206,27 @@
   <div class="card"><b>Notifications</b>
     <p class="small">Pokea taarifa mzigo wako ukifika kituoni.</p>
     <button class="btn" onclick="toast('Notifications zimewashwa 🔔')">Washa Notifications</button></div>
+
+  <div class="card">
+    <b>📚 Andika Kitabu (Mmiliki tu)</b>
+    <p class="small">Andika jina la kitabu, kisha ongeza kurasa moja baada ya nyingine. Ukimaliza, chapisha, kitaonekana Library.</p>
+    <input id="bookPassword" type="password" placeholder="🔐 Password ya mmiliki">
+    <input id="bookTitle" placeholder="📖 Jina la kitabu">
+    <input id="bookAuthor" placeholder="✍️ Mwandishi">
+    <input id="bookCategory" placeholder="🏷️ Aina ya kitabu. Mfano: Biashara, Kilimo, Hadithi">
+    <textarea id="bookPage" rows="8" placeholder="Andika ukurasa huu hapa..."></textarea>
+    <button class="btn" onclick="addBookPage()">➕ Ongeza Ukurasa Huu</button>
+    <div id="draftPages"></div>
+    <button class="btn btn-y" onclick="publishBook()">📚 Chapisha Kitabu Library</button>
+  </div>
+
+  <div class="card">
+    <b>🔐 Badili Password ya Mmiliki</b>
+    <input id="oldPassword" type="password" placeholder="Password ya sasa">
+    <input id="newPassword" type="password" placeholder="Password mpya">
+    <input id="confirmPassword" type="password" placeholder="Rudia password mpya">
+    <button class="btn" onclick="changeOwnerPassword()">🔐 Badili Password</button>
+  </div>
 </section>
 
 </main>
