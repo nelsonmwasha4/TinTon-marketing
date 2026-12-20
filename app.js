@@ -9,12 +9,23 @@ let products=[
 let cart=[],orders=[],tokens=0,activeCat="Zote",lang="sw",uploadedPhoto="",videoStream=null;
 const MIN_WITHDRAW=11000;
 let notifs=["🎉 Karibu TinTon Market! Kituo cha Kimandolu kimefunguliwa.","🪙 Nunua leo upate cashback ya token."];
-const articles=[
- ["Jinsi ya kuuza kwenye TinTon","Piga picha nzuri, andika bei sahihi, peleka bidhaa kituoni baada ya kupata agizo."],
- ["Kukagua bidhaa kabla ya kulipa","Fika kituoni, fungua mzigo mbele ya mhudumu, ukiridhika ndipo ulipe."],
- ["Token na Cashback","Token 11,000 ni TSh 10,000. Zikifika kiwango hicho, zitoe kwenda kwenye simu yako."],
- ["Usalama wa mzigo wako","Kila mzigo una lebo na namba ya agizo, na mhudumu ana kitambulisho."]
+
+let books=[
+ {title:"Jinsi ya Kuuza kwenye TinTon",author:"TinTon Market",category:"Biashara",pages:[
+   "Karibu kwenye TinTon Market.\n\nKuuza bidhaa yako ni rahisi. Kwanza piga picha nzuri ya bidhaa yako ukiwa na mwanga wa kutosha.",
+   "Andika jina la bidhaa, aina yake, bei, mkoa ilipo, sehemu ndani ya mkoa, na namba yako ya simu.\n\nTaarifa sahihi humsaidia mteja kukuamini.",
+   "Ukishapata agizo, peleka bidhaa kwenye kituo cha TinTon kilicho karibu nawe.\n\nMteja ataikagua kwanza, akiridhika ndipo atalipa. Hivyo ndivyo tunavyolinda muuzaji na mnunuzi."]},
+ {title:"Kukagua Bidhaa Kabla ya Kulipa",author:"TinTon Market",category:"Usalama",pages:[
+   "Fika kituoni ukiwa na namba yako ya agizo.\n\nMhudumu atakuletea mzigo wako.",
+   "Fungua mzigo mbele ya mhudumu na ukague bidhaa yako vizuri.\n\nUkiridhika, lipa. Usiporidhika, usilipe, na mhudumu atarekodi tatizo lako."]},
+ {title:"Token na Cashback",author:"TinTon Market",category:"Pesa",pages:[
+   "Kila ununuzi unaofanya TinTon Market unakurudishia cashback ya token.\n\nToken 11,000 ni sawa na TSh 10,000.",
+   "Token zako zikifika 11,000, nenda kwenye Wallet, chagua mtandao wako wa simu, andika namba yako, kisha bonyeza Toa Pesa.\n\nPesa itaingia kwenye akaunti ya simu yako."]},
+ {title:"Usalama wa Mzigo Wako",author:"TinTon Market",category:"Usalama",pages:[
+   "Kila mzigo una lebo na namba ya agizo.\n\nMhudumu wa kituo ana kitambulisho rasmi cha TinTon Market.",
+   "Usimpe mtu pesa nje ya kituo.\n\nMalipo yote yafanyike kituoni baada ya kukagua bidhaa."]}
 ];
+let currentBook=null,currentPage=0,draftPages=[];
 
 function money(n){return "TSh "+Math.round(n).toLocaleString()}
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2800)}
@@ -110,9 +121,80 @@ function requestDriver(){
   <p class="small">Kutoka: ${dFrom.value}<br>Kwenda: ${dTo.value}<br>Dereva wa TinTon atakupigia simu.</p></div>`;
  notifs.unshift("🚚 Ombi lako la dereva limepokelewa.");renderNotifs();
 }
+
 function renderArticles(){
- articlesEl=document.getElementById('articles');
- articlesEl.innerHTML=articles.map(a=>`<div class="card"><b>📖 ${a[0]}</b><p class="small">${a[1]}</p></div>`).join("");
+ document.getElementById('articles').innerHTML=books.map((b,i)=>
+  `<div class="card book-card" onclick="openBook(${i})">
+   <div class="book-cover">📖</div>
+   <b>${b.title}</b>
+   <p class="small">✍️ ${b.author}<br>🏷️ ${b.category} | 📄 Kurasa ${b.pages.length}</p>
+   <button class="btn">📖 Soma Kitabu</button>
+  </div>`).join("");
+}
+function openBook(i){
+ currentBook=books[i];currentPage=0;
+ document.getElementById('readerTitle').textContent="📖 "+currentBook.title;
+ document.getElementById('readerMeta').textContent="✍️ "+currentBook.author+" | 🏷️ "+currentBook.category;
+ showPage();go('reader');
+}
+function showPage(){
+ document.getElementById('readerPage').textContent=currentBook.pages[currentPage];
+ document.getElementById('pageNumber').textContent="Ukurasa "+(currentPage+1)+" / "+currentBook.pages.length;
+ document.getElementById('prevPageBtn').disabled=currentPage===0;
+ document.getElementById('nextPageBtn').disabled=currentPage===currentBook.pages.length-1;
+ window.scrollTo(0,0);
+}
+function changePage(step){
+ let next=currentPage+step;
+ if(next<0||next>=currentBook.pages.length)return;
+ currentPage=next;showPage();
+}
+
+function ownerPassword(){
+ return localStorage.getItem('tintonOwnerPassword')||"2026";
+}
+function addBookPage(){
+ let page=bookPage.value.trim();
+ if(!page){toast("⚠️ Andika ukurasa kwanza");return}
+ draftPages.push(page);
+ bookPage.value="";
+ renderDraftPages();
+ toast("✅ Ukurasa wa "+draftPages.length+" umeongezwa");
+}
+function renderDraftPages(){
+ document.getElementById('draftPages').innerHTML=draftPages.length?
+  draftPages.map((p,i)=>`<div class="page-list"><b>📄 Ukurasa ${i+1}</b>
+   <p class="small">${p.slice(0,90)}${p.length>90?"...":""}</p>
+   <button class="btn" style="background:#e53935" onclick="removeDraftPage(${i})">🗑️ Futa Ukurasa Huu</button></div>`).join("")
+  :'<p class="small">Bado hujaongeza ukurasa.</p>';
+}
+function removeDraftPage(i){draftPages.splice(i,1);renderDraftPages()}
+function publishBook(){
+ if(bookPassword.value!==ownerPassword()){toast("🔐 Password si sahihi. Sehemu hii ni ya mmiliki tu");return}
+ let title=bookTitle.value.trim();
+ if(!title){toast("⚠️ Andika jina la kitabu");return}
+ if(bookPage.value.trim()){draftPages.push(bookPage.value.trim());bookPage.value=""}
+ if(!draftPages.length){toast("⚠️ Ongeza angalau ukurasa mmoja");return}
+ books.unshift({
+   title:title,
+   author:bookAuthor.value.trim()||"TinTon Market",
+   category:bookCategory.value.trim()||"Kitabu",
+   pages:[...draftPages]
+ });
+ draftPages=[];renderDraftPages();renderArticles();
+ notifs.unshift("📚 Kitabu kipya kimechapishwa Library: "+title);
+ renderNotifs();
+ [bookPassword,bookTitle,bookAuthor,bookCategory].forEach(el=>el.value="");
+ toast("🎉 Kitabu kimechapishwa kwenye Library!");
+ go('library');
+}
+function changeOwnerPassword(){
+ if(oldPassword.value!==ownerPassword()){toast("🔐 Password ya sasa si sahihi");return}
+ if(newPassword.value.length<4){toast("⚠️ Password mpya iwe na herufi au namba 4 au zaidi");return}
+ if(newPassword.value!==confirmPassword.value){toast("⚠️ Password mpya hazifanani");return}
+ localStorage.setItem('tintonOwnerPassword',newPassword.value);
+ [oldPassword,newPassword,confirmPassword].forEach(el=>el.value="");
+ toast("🎉 Password ya mmiliki imebadilishwa");
 }
 
 function chatSeller(product){
@@ -195,4 +277,4 @@ function saveAccount(){
 }
 function toggleLang(){lang=lang==="sw"?"en":"sw";toast(lang==="sw"?"🌐 Lugha: Kiswahili":"🌐 Language: English")}
 
-renderChips();renderProducts();renderArticles();renderNotifs();updateWallet();
+renderChips();renderProducts();renderArticles();renderDraftPages();renderNotifs();updateWallet();
