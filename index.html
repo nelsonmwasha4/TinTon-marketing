@@ -8,7 +8,6 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a href="chat.html" style="display:block;background:#075e54;color:#fff;text-align:center;padding:14px;font-size:18px;font-weight:bold;text-decoration:none;">💬 Chat na Video Call</a>
 <header>
   <img src="logo.svg" alt="TinTon Market" style="height:42px">
   <button id="menuBtn">☰</button>
@@ -23,7 +22,7 @@
   <button onclick="go('driver')">🚚 Dereva</button>
   <button onclick="go('library')">📚 Library</button>
   <button onclick="go('orders')">📦 Maagizo <span class="badge" id="orderBadge">0</span></button>
-  <button onclick="go('chat')">💬 Chat</button>
+  <button onclick="location.href='chat.html'">💬 Chat</button>
   <button onclick="go('notifications')">🔔 Notifications <span class="badge" id="notifBadge">2</span></button>
   <button onclick="go('wallet')">🪙 Wallet na Cashback</button>
   <button onclick="go('account')">👤 Akaunti yangu</button>
@@ -235,7 +234,7 @@
   <button class="on" data-nav="home" onclick="go('home')"><b>🏠</b>Nyumbani</button>
   <button data-nav="market" onclick="go('market')"><b>🛒</b>Soko</button>
   <button data-nav="post" onclick="go('post')"><b>➕</b>Weka Bidhaa</button>
-  <button data-nav="chat" onclick="go('chat')"><b>💬</b>Ujumbe</button>
+  <button data-nav="chat" onclick="location.href='chat.html'"><b>💬</b>Ujumbe</button>
   <button data-nav="account" onclick="go('account')"><b>👤</b>Akaunti</button>
 </nav>
 
