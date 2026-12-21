@@ -2,250 +2,211 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TinTon Market</title>
-<link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <img src="logo.svg" alt="TinTon Market" style="height:42px">
+
+<header class="top">
   <button id="menuBtn">☰</button>
+  <b>🛍️ TinTon Market</b>
+  <button onclick="go('notifications')">🔔 <span id="notifBadge">0</span></button>
 </header>
 
 <div id="overlay"></div>
 <nav id="drawer">
-  <div class="drawer-head"><span>TinTon Market</span><span id="closeMenu" style="cursor:pointer">✕</span></div>
-  <button onclick="go('home')">🏠 Mwanzo</button>
-  <button onclick="go('market')">🛒 Market</button>
-  <button onclick="go('post')">📤 Post Bidhaa</button>
-  <button onclick="go('driver')">🚚 Dereva</button>
+  <button id="closeMenu">✖ Funga</button>
+  <button onclick="go('home')">🏠 Nyumbani</button>
+  <button onclick="go('market')">🛒 Soko</button>
+  <button onclick="go('sell')">➕ Uza Bidhaa</button>
+  <button onclick="go('orders')">📦 Maagizo Yangu</button>
   <button onclick="go('library')">📚 Library</button>
-  <button onclick="go('orders')">📦 Maagizo <span class="badge" id="orderBadge">0</span></button>
-  <button onclick="location.href='chat.html'">💬 Chat</button>
-  <button onclick="go('notifications')">🔔 Notifications <span class="badge" id="notifBadge">2</span></button>
-  <button onclick="go('wallet')">🪙 Wallet na Cashback</button>
-  <button onclick="go('account')">👤 Akaunti yangu</button>
-  <button onclick="toggleLang()">🌐 Kiswahili / English</button>
-  <button onclick="go('settings')">⚙️ Settings</button>
+  <button onclick="go('publishBook')">✍️ Chapisha Kitabu</button>
+  <button onclick="go('driver')">🚚 Omba Dereva</button>
+  <button onclick="go('wallet')">🪙 Wallet</button>
+  <button onclick="go('account')">👤 Akaunti</button>
+  <button onclick="location.href='chat.html'">💬 TinTon Chat</button>
+  <button onclick="toggleLang()">🌐 Badili Lugha</button>
 </nav>
 
 <main>
 
 <section id="home" class="screen active">
-  <div class="hero">
-    <h1>Agiza. Kagua. Lipa.</h1>
-    <p>Nunua bidhaa, ichukue kwenye kituo cha TinTon kilicho karibu nawe, ikague kwanza ndipo ulipe.</p>
-    <button class="btn btn-y" onclick="go('market')">🛒 Anza Kununua</button>
+  <div class="hero" style="background:url('hero.jpg') center/cover no-repeat;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:20px;border-radius:16px">
+    <h1 style="color:#fff;max-width:58%;margin:0;font-size:28px;line-height:1.15;text-shadow:0 2px 6px rgba(0,0,0,.6)">Soko, Chat na Cashback - Sehemu Moja!</h1>
+    <p style="color:#fff;max-width:58%;margin:10px 0;text-shadow:0 1px 4px rgba(0,0,0,.6)">Nunua na uuze Tanzania nzima.</p>
+    <button class="btn btn-y" style="width:auto" onclick="go('market')">🛒 Anza Kununua</button>
   </div>
-  <input placeholder="🔍 Tafuta bidhaa..." oninput="searchFromHome(this.value)">
-  <div class="grid">
-    <div class="tile" onclick="go('home')"><div>🏠</div>Nyumbani</div>
-    <div class="tile" onclick="go('market')"><div>🛒</div>Soko</div>
-    <div class="tile" onclick="go('post')"><div>📤</div>Weka Bidhaa</div>
-    <div class="tile" onclick="go('driver')"><div>🚚</div>Dereva</div>
-    <div class="tile" onclick="go('library')"><div>📚</div>Library</div>
-    <div class="tile" onclick="go('orders')"><div>📦</div>Maagizo</div>
-  </div>
+
   <div class="card">
     <b>🪙 Token Zangu: <span id="tokensHome">0</span></b>
-    <p class="small">Token 11,000 ni sawa na TSh 10,000. Nunua bidhaa upate cashback ya token.</p>
+    <p class="small">Nunua upate cashback ya token kila agizo.</p>
     <button class="btn" onclick="go('wallet')">Fungua Wallet</button>
   </div>
-  <h2>🔥 Bidhaa Bora</h2>
-  <div class="grid" id="bestProducts"></div>
+
+  <div class="card">
+    <b>🔍 Tafuta Bidhaa</b>
+    <input placeholder="Mfano: simu, viatu, Arusha" oninput="searchFromHome(this.value)">
+  </div>
+
+  <h2>⭐ Bidhaa Zinazopendwa</h2>
+  <div id="bestProducts" class="grid"></div>
 </section>
 
 <section id="market" class="screen">
   <h2>🛒 Soko</h2>
-  <input id="search" placeholder="🔍 Tafuta bidhaa, aina au mkoa..." oninput="renderProducts()">
-  <div class="chips" id="chips"></div>
-  <div class="grid" id="products"></div>
+  <input id="search" placeholder="🔍 Tafuta bidhaa, mkoa au sehemu" oninput="renderProducts()">
+  <div id="chips"></div>
+  <div id="products" class="grid"></div>
+
   <div class="card">
-    <b>🧺 Kikapu: <span id="cartCount">0</span> bidhaa</b>
-    <p class="price" id="cartTotal">TSh 0</p>
-    <label class="small">Chagua kituo cha kuchukua mzigo:</label>
+    <b>🧺 Kikapu: bidhaa <span id="cartCount">0</span></b>
+    <p class="price">Jumla: <span id="cartTotal">TSh 0</span></p>
+    <label class="small">Chagua kituo cha kuchukulia mzigo</label>
     <select id="station">
-      <option>Kimandolu, Arusha</option>
-      <option>Sanawari, Arusha</option>
-      <option>Moshono, Arusha</option>
+      <option>Kituo cha Kimandolu, Arusha</option>
+      <option>Kituo cha Sanawari, Arusha</option>
+      <option>Kituo cha Moshono, Arusha</option>
+      <option>Kituo cha Nyamagana, Mwanza</option>
+      <option>Kituo cha Babati, Manyara</option>
     </select>
-    <button class="btn btn-y" onclick="checkout()">✅ Kamilisha Agizo</button>
+    <button class="btn" onclick="checkout()">✅ Kamilisha Agizo</button>
   </div>
 </section>
 
-<section id="post" class="screen">
-  <h2>📤 Post Bidhaa</h2>
-  <p class="small">Pakia picha ya bidhaa, kisha jaza taarifa zote kwa kuandika.</p>
-  <div class="upload-box">
-    <div id="preview"><div style="font-size:52px">🖼️</div><p class="small">Bado hujachagua picha</p></div>
-    <div class="two">
-      <button class="btn" onclick="document.getElementById('galleryInput').click()">🖼️ Gallery</button>
-      <button class="btn btn-y" onclick="document.getElementById('cameraInput').click()">📷 Camera</button>
-    </div>
-    <input type="file" id="galleryInput" accept="image/*" hidden onchange="previewPhoto(this)">
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden onchange="previewPhoto(this)">
-  </div>
-  <input id="pName" placeholder="Bidhaa inaitwaje? Mfano: Simu Tecno Spark 20">
-  <input id="pType" placeholder="Aina ya bidhaa. Mfano: Simu, Mavazi, Chakula">
-  <input id="pPrice" type="number" placeholder="Bei ya bidhaa kwa TSh">
-  <input id="pRegion" placeholder="Mkoa bidhaa ilipo. Mfano: Arusha">
-  <input id="pArea" placeholder="Sehemu gani ndani ya mkoa? Mfano: Kimandolu">
-  <input id="pPhone" type="tel" placeholder="Namba yako ya simu. Mfano: 07XX XXX XXX">
-  <textarea id="pDesc" placeholder="Maelezo zaidi ya bidhaa"></textarea>
-  <button class="btn" onclick="postProduct()">📤 Chapisha Bidhaa</button>
-</section>
-
-<section id="driver" class="screen">
-  <h2>🚚 Dereva</h2>
+<section id="sell" class="screen">
+  <h2>➕ Uza Bidhaa Yako</h2>
   <div class="card">
-    <div class="product-img">🛵</div>
-    <b>Omba usafirishaji wa mzigo</b>
-    <p class="small">Dereva wa TinTon atachukua mzigo wako na kuupeleka kituoni.</p>
-    <input id="dFrom" placeholder="Mzigo unatoka wapi?">
-    <input id="dTo" placeholder="Unapelekwa wapi?">
-    <input id="dPhone" placeholder="Namba yako ya simu">
-    <button class="btn" onclick="requestDriver()">🚚 Omba Dereva</button>
-  </div>
-  <div id="driverResult"></div>
-</section>
-
-<section id="library" class="screen">
-  <h2>📚 Library</h2>
-  <p class="small">Bonyeza kitabu kukisoma ukurasa kwa ukurasa.</p>
-  <div id="articles"></div>
-</section>
-
-<section id="reader" class="screen">
-  <button class="btn" style="width:auto" onclick="go('library')">⬅️ Rudi Library</button>
-  <h2 id="readerTitle" style="margin-top:14px"></h2>
-  <p class="small" id="readerMeta"></p>
-  <div class="reader-page" id="readerPage"></div>
-  <div class="reader-nav">
-    <button class="btn" id="prevPageBtn" onclick="changePage(-1)">⬅️ Nyuma</button>
-    <b id="pageNumber"></b>
-    <button class="btn btn-y" id="nextPageBtn" onclick="changePage(1)">Mbele ➡️</button>
+    <div id="preview"><div style="font-size:52px">🖼️</div><p class="small">Bado hujachagua picha</p></div>
+    <label class="small">Picha ya bidhaa</label>
+    <input type="file" accept="image/*" onchange="previewPhoto(this)">
+    <input id="pName" placeholder="Jina la bidhaa">
+    <input id="pType" placeholder="Aina, mfano Simu, Mavazi, Chakula">
+    <input id="pPrice" type="number" placeholder="Bei kwa TSh">
+    <input id="pRegion" placeholder="Mkoa, mfano Arusha">
+    <input id="pArea" placeholder="Sehemu, mfano Kimandolu">
+    <input id="pPhone" placeholder="Namba yako halisi, mfano 0712345678" inputmode="tel">
+    <textarea id="pDesc" placeholder="Maelezo ya bidhaa"></textarea>
+    <button class="btn" onclick="postProduct()">🎉 Chapisha Bidhaa</button>
   </div>
 </section>
 
 <section id="orders" class="screen">
-  <h2>📦 Maagizo Yangu</h2>
-  <div id="orderList"><p class="small">Bado huna agizo. Nenda sokoni uanze kununua.</p></div>
+  <h2>📦 Maagizo Yangu (<span id="orderBadge">0</span>)</h2>
+  <div id="orderList"></div>
 </section>
 
-<section id="chat" class="screen">
-  <div class="chat-head">
-    <div><b id="chatName">TinTon Market</b><div class="small" id="chatStatus">🟢 Yupo mtandaoni</div></div>
-    <button class="icon-btn" title="Video Call" onclick="startVideo()">📹</button>
-  </div>
-  <div class="chat-box" id="chatBox">
-    <div class="msg them">Karibu TinTon Market 👋 Tunaweza kukusaidia nini leo?</div>
-  </div>
-  <div class="row">
-    <button class="icon-btn" title="Tuma picha" onclick="document.getElementById('chatPhoto').click()">🖼️</button>
-    <input type="file" id="chatPhoto" accept="image/*" hidden onchange="sendChatPhoto(this)">
-    <input id="chatInput" placeholder="Andika ujumbe..." onkeydown="if(event.key==='Enter')sendChat()">
-    <button class="btn" onclick="sendChat()">Tuma</button>
-  </div>
+<section id="library" class="screen">
+  <h2>📚 Library</h2>
+  <div id="articles" class="grid"></div>
 </section>
 
-<section id="notifications" class="screen">
-  <h2>🔔 Notifications</h2>
-  <div id="notifList"></div>
-  <button class="btn" onclick="clearNotifs()">Soma Zote</button>
-</section>
-
-<section id="wallet" class="screen">
-  <h2>🪙 Wallet na Cashback</h2>
+<section id="reader" class="screen">
+  <button class="btn" onclick="go('library')">← Rudi Library</button>
   <div class="card">
-    <p class="small">Token zako</p>
-    <p class="price" style="font-size:32px">🪙 <span id="tokens">0</span></p>
-    <p>Thamani yake: <b id="tokenValue">TSh 0</b></p>
-    <p class="small">Token 11,000 = TSh 10,000. Kiwango cha kuanza kutoa ni token 11,000.</p>
-    <div class="progress"><div id="tokenBar"></div></div>
-    <p class="small" id="tokenLeft"></p>
-  </div>
-  <div class="card">
-    <b>Toa pesa kwenda kwenye simu yako</b>
-    <select id="network">
-      <option>M-Pesa (Vodacom)</option>
-      <option>Tigo Pesa</option>
-      <option>Airtel Money</option>
-      <option>Halopesa</option>
-    </select>
-    <input id="withdrawPhone" type="tel" placeholder="Namba ya simu ya kupokea pesa">
-    <button class="btn btn-y" id="withdrawBtn" onclick="withdraw()">💸 Toa Pesa</button>
-  </div>
-  <div class="card">
-    <b>Jinsi cashback inavyofanya kazi</b>
-    <p class="small">Kila ununuzi unakurudishia cashback ya token. Token zikifika 11,000, bonyeza Toa Pesa, zinabadilika kuwa TSh 10,000 na kuingia kwenye akaunti ya simu yako.</p>
+    <h2 id="readerTitle"></h2>
+    <p class="small" id="readerMeta"></p>
+    <p id="readerPage" style="white-space:pre-line"></p>
+    <p class="small" id="pageNumber"></p>
+    <button class="btn" id="prevPageBtn" onclick="changePage(-1)">⬅️ Ukurasa Uliopita</button>
+    <button class="btn" id="nextPageBtn" onclick="changePage(1)">Ukurasa Unaofuata ➡️</button>
   </div>
 </section>
 
-<section id="account" class="screen">
-  <h2>👤 Akaunti Yangu</h2>
-  <div class="card" style="text-align:center">
-    <div class="product-img">👤</div>
-    <h3 id="accName">Nelson Mwasha</h3>
-    <p class="small">Arusha, Tanzania</p>
-  </div>
-  <input id="nameInput" placeholder="Badili jina lako">
-  <input id="phoneInput" placeholder="Namba ya simu">
-  <button class="btn" onclick="saveAccount()">💾 Hifadhi</button>
-</section>
-
-<section id="settings" class="screen">
-  <h2>⚙️ Settings</h2>
-  <div class="card"><b>Lugha / Language</b>
-    <button class="btn" onclick="toggleLang()">🌐 Kiswahili / English</button></div>
-  <div class="card"><b>Kituo unachopendelea</b>
-    <select onchange="toast('Kituo kimehifadhiwa: '+this.value)">
-      <option>Kimandolu, Arusha</option><option>Sanawari, Arusha</option><option>Moshono, Arusha</option>
-    </select></div>
-  <div class="card"><b>Notifications</b>
-    <p class="small">Pokea taarifa mzigo wako ukifika kituoni.</p>
-    <button class="btn" onclick="toast('Notifications zimewashwa 🔔')">Washa Notifications</button></div>
-
+<section id="publishBook" class="screen">
+  <h2>✍️ Chapisha Kitabu</h2>
   <div class="card">
-    <b>📚 Andika Kitabu (Mmiliki tu)</b>
-    <p class="small">Andika jina la kitabu, kisha ongeza kurasa moja baada ya nyingine. Ukimaliza, chapisha, kitaonekana Library.</p>
     <input id="bookPassword" type="password" placeholder="🔐 Password ya mmiliki">
-    <input id="bookTitle" placeholder="📖 Jina la kitabu">
-    <input id="bookAuthor" placeholder="✍️ Mwandishi">
-    <input id="bookCategory" placeholder="🏷️ Aina ya kitabu. Mfano: Biashara, Kilimo, Hadithi">
-    <textarea id="bookPage" rows="8" placeholder="Andika ukurasa huu hapa..."></textarea>
-    <button class="btn" onclick="addBookPage()">➕ Ongeza Ukurasa Huu</button>
+    <input id="bookTitle" placeholder="Jina la kitabu">
+    <input id="bookAuthor" placeholder="Mwandishi">
+    <input id="bookCategory" placeholder="Aina, mfano Biashara">
+    <textarea id="bookPage" placeholder="Andika ukurasa hapa"></textarea>
+    <button class="btn" onclick="addBookPage()">➕ Ongeza Ukurasa</button>
     <div id="draftPages"></div>
-    <button class="btn btn-y" onclick="publishBook()">📚 Chapisha Kitabu Library</button>
+    <button class="btn btn-y" onclick="publishBook()">🎉 Chapisha Kitabu</button>
   </div>
-
   <div class="card">
     <b>🔐 Badili Password ya Mmiliki</b>
     <input id="oldPassword" type="password" placeholder="Password ya sasa">
     <input id="newPassword" type="password" placeholder="Password mpya">
     <input id="confirmPassword" type="password" placeholder="Rudia password mpya">
-    <button class="btn" onclick="changeOwnerPassword()">🔐 Badili Password</button>
+    <button class="btn" onclick="changeOwnerPassword()">Badili Password</button>
   </div>
+</section>
+
+<section id="driver" class="screen">
+  <h2>🚚 Omba Dereva</h2>
+  <div class="card">
+    <input id="dFrom" placeholder="Mzigo unatoka wapi?">
+    <input id="dTo" placeholder="Mzigo unapelekwa wapi?">
+    <button class="btn" onclick="requestDriver()">Tuma Ombi</button>
+    <div id="driverResult"></div>
+  </div>
+</section>
+
+<section id="wallet" class="screen">
+  <h2>🪙 Wallet</h2>
+  <div class="card">
+    <p class="price">Token: <span id="tokens">0</span></p>
+    <p class="small">Thamani yake: <span id="tokenValue">TSh 0</span></p>
+    <div style="background:#eee;border-radius:10px;height:14px;overflow:hidden">
+      <div id="tokenBar" style="background:#25d366;height:14px;width:0%"></div>
+    </div>
+    <p class="small" id="tokenLeft"></p>
+    <select id="network">
+      <option>M-Pesa</option>
+      <option>Tigo Pesa</option>
+      <option>Airtel Money</option>
+      <option>Halopesa</option>
+    </select>
+    <input id="withdrawPhone" placeholder="Namba ya kupokea pesa" inputmode="tel">
+    <button class="btn" id="withdrawBtn" onclick="withdraw()">💸 Toa Pesa</button>
+  </div>
+</section>
+
+<section id="account" class="screen">
+  <h2>👤 Akaunti</h2>
+  <div class="card">
+    <b id="accName">Mgeni</b>
+    <input id="nameInput" placeholder="Andika jina lako">
+    <button class="btn" onclick="saveAccount()">💾 Hifadhi</button>
+    <button class="btn btn-y" onclick="location.href='chat.html'">💬 Fungua TinTon Chat</button>
+  </div>
+</section>
+
+<section id="notifications" class="screen">
+  <h2>🔔 Taarifa</h2>
+  <div id="notifList"></div>
+  <button class="btn" onclick="clearNotifs()">✅ Zote Zimesomwa</button>
+</section>
+
+<section id="chat" class="screen">
+  <h2 id="chatName">💬 Chat</h2>
+  <button class="btn" onclick="startVideo()">📹 Video Call</button>
+  <div id="chatBox"></div>
+  <input id="chatInput" placeholder="Andika ujumbe" onkeydown="if(event.key==='Enter')sendChat()">
+  <input type="file" accept="image/*" onchange="sendChatPhoto(this)">
+  <button class="btn" onclick="sendChat()">Tuma</button>
 </section>
 
 </main>
 
-<nav class="bottom">
-  <button class="on" data-nav="home" onclick="go('home')"><b>🏠</b>Nyumbani</button>
-  <button data-nav="market" onclick="go('market')"><b>🛒</b>Soko</button>
-  <button data-nav="post" onclick="go('post')"><b>➕</b>Weka Bidhaa</button>
-  <button data-nav="chat" onclick="location.href='chat.html'"><b>💬</b>Ujumbe</button>
-  <button data-nav="account" onclick="go('account')"><b>👤</b>Akaunti</button>
-</nav>
-
-<div id="videoBox">
-  <h3>📹 Video Call na <span id="videoName">TinTon Market</span></h3>
-  <video id="myVideo" autoplay muted playsinline></video>
-  <p class="small" style="color:#ddd">Camera yako imewashwa. Mtu wa upande wa pili ataunganishwa mfumo wa database ukiwekwa.</p>
-  <button class="btn" style="max-width:260px;background:#e53935" onclick="endVideo()">📵 Kata Simu</button>
+<div id="videoBox" style="display:none">
+  <p id="videoName"></p>
+  <video id="myVideo" autoplay playsinline muted style="width:100%"></video>
+  <button class="btn" onclick="endVideo()">📵 Kata Simu</button>
 </div>
 
 <div id="toast"></div>
+
+<nav class="bottom">
+  <button data-nav="home" class="on" onclick="go('home')">🏠<br>Nyumbani</button>
+  <button data-nav="market" onclick="go('market')">🛒<br>Soko</button>
+  <button data-nav="sell" onclick="go('sell')">➕<br>Uza</button>
+  <button data-nav="orders" onclick="go('orders')">📦<br>Maagizo</button>
+  <button data-nav="wallet" onclick="go('wallet')">🪙<br>Wallet</button>
+</nav>
 
 <script src="app.js"></script>
 </body>
