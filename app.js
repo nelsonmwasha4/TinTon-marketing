@@ -40,6 +40,12 @@ document.getElementById('menuBtn').onclick=()=>{document.getElementById('drawer'
 document.getElementById('closeMenu').onclick=closeDrawer;
 document.getElementById('overlay').onclick=closeDrawer;
 
+function normPhone(p){
+ let d=(p||"").replace(/\D/g,"");
+ if(d.startsWith("255"))d="0"+d.slice(3);
+ if(d.length===9)d="0"+d;
+ return d;
+}
 function cardHTML(p,i){
  let visual=p.photo?`<img src="${p.photo}">`:p.emoji;
  return `<div class="card" style="margin-top:0">
@@ -48,7 +54,25 @@ function cardHTML(p,i){
  <div class="small">🏷️ ${p.type}<br>📍 ${p.area}, ${p.region}<br>📞 ${p.phone}</div>
  <p class="price">${money(p.price)}</p>
  <button class="btn" onclick="addCart(${i})">🛒 Nunua</button>
- <button class="btn btn-y" onclick="chatSeller('${p.name.replace(/'/g,"")}')">💬 Chat na Muuzaji</button></div>`;
+ <button class="btn btn-y" onclick="chatSeller(${i})">💬 Chat na Muuzaji</button>
+ <button class="btn" onclick="callSeller(${i})">📞 Mpigie Simu</button></div>`;
+}
+function chatSeller(i){
+ let p=products[i];
+ let phone=normPhone(p.phone);
+ if(phone.length!==10){
+   toast("⚠️ Muuzaji wa bidhaa hii hajaweka namba halisi bado");
+   return;
+ }
+ location.href="chat.html?to="+phone+"&name="+encodeURIComponent("Muuzaji wa "+p.name);
+}
+function callSeller(i){
+ let phone=normPhone(products[i].phone);
+ if(phone.length!==10){
+   toast("⚠️ Muuzaji wa bidhaa hii hajaweka namba halisi bado");
+   return;
+ }
+ location.href="tel:"+phone;
 }
 function renderProducts(){
  let q=(document.getElementById('search').value||"").toLowerCase();
@@ -107,7 +131,8 @@ function postProduct(){
      region=pRegion.value.trim(),area=pArea.value.trim(),phone=pPhone.value.trim();
  if(!uploadedPhoto){toast("🖼️ Pakia picha kutoka Gallery au Camera kwanza");return}
  if(!name||!type||!price||!region||!area||!phone){toast("⚠️ Jaza sehemu zote: jina, aina, bei, mkoa, sehemu na namba ya simu");return}
- products.unshift({name,type,price,region,area,phone,emoji:"🛍️",photo:uploadedPhoto});
+ if(normPhone(phone).length!==10){toast("⚠️ Andika namba halisi ya simu, mfano 0712345678. Ndiyo itakayotumika kwenye Chat");return}
+ products.unshift({name,type,price,region,area,phone:normPhone(phone),emoji:"🛍️",photo:uploadedPhoto});
  activeCat="Zote";renderChips();renderProducts();
  uploadedPhoto="";
  document.getElementById('preview').innerHTML='<div style="font-size:52px">🖼️</div><p class="small">Bado hujachagua picha</p>';
@@ -197,11 +222,6 @@ function changeOwnerPassword(){
  toast("🎉 Password ya mmiliki imebadilishwa");
 }
 
-function chatSeller(product){
- document.getElementById('chatName').textContent="Muuzaji: "+product;
- go('chat');
- addMsg("them","Habari 👋 Unaiulizia bidhaa: "+product+". Karibu uulize chochote.");
-}
 function addMsg(who,html){
  let box=document.getElementById('chatBox');
  let id="m"+Date.now();
