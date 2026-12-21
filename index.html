@@ -2,430 +2,251 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TinTon Chat</title>
-<style>
-body{font-family:Arial,sans-serif;margin:0;background:#ece5dd}
-header{background:#075e54;color:#fff;padding:14px;font-size:20px;font-weight:bold}
-header a{color:#fff;text-decoration:none;font-size:15px;float:right}
-.banner{background:url('hero.jpg') center/cover no-repeat;max-width:520px;margin:14px auto 0;min-height:190px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:18px;box-sizing:border-box}
-.banner h1{color:#fff;max-width:58%;margin:0;font-size:24px;line-height:1.15;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.banner p{color:#fff;max-width:58%;margin:8px 0 0;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-.box{max-width:520px;margin:20px auto;background:#fff;padding:18px;border-radius:12px}
-input{width:100%;box-sizing:border-box;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{padding:11px 16px;border:0;border-radius:8px;background:#25d366;color:#fff;font-weight:bold;cursor:pointer;margin:3px 0}
-button.gray{background:#777} button.red{background:#e53935}
-.user{display:flex;justify-content:space-between;align-items:center;padding:13px;border-bottom:1px solid #eee;cursor:pointer}
-#messages{height:55vh;overflow:auto;padding:12px}
-.msg{max-width:75%;padding:9px 12px;margin:6px;border-radius:10px;background:#fff;clear:both}
-.me{background:#dcf8c6;float:right}.them{float:left}
-.row{display:flex;gap:8px;padding:10px;background:#f0f0f0}.row input{margin:0}
-.hidden{display:none}
-#callBox{position:fixed;inset:0;background:#000;color:#fff;z-index:99;text-align:center}
-#remoteVideo{width:100%;height:78vh;object-fit:cover;background:#222}
-#localVideo{position:absolute;right:12px;top:12px;width:110px;border-radius:10px;border:2px solid #fff}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TinTon Market</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>TinTon Chat <a href="index.html">← Sokoni</a></header>
+<header>
+  <img src="logo.svg" alt="TinTon Market" style="height:42px">
+  <button id="menuBtn">☰</button>
+</header>
 
-<div class="banner">
-  <h1>Soko, Chat na Cashback - Sehemu Moja!</h1>
-  <p>Nunua na uuze Tanzania nzima.</p>
+<div id="overlay"></div>
+<nav id="drawer">
+  <div class="drawer-head"><span>TinTon Market</span><span id="closeMenu" style="cursor:pointer">✕</span></div>
+  <button onclick="go('home')">🏠 Mwanzo</button>
+  <button onclick="go('market')">🛒 Market</button>
+  <button onclick="go('post')">📤 Post Bidhaa</button>
+  <button onclick="go('driver')">🚚 Dereva</button>
+  <button onclick="go('library')">📚 Library</button>
+  <button onclick="go('orders')">📦 Maagizo <span class="badge" id="orderBadge">0</span></button>
+  <button onclick="location.href='chat.html'">💬 Chat</button>
+  <button onclick="go('notifications')">🔔 Notifications <span class="badge" id="notifBadge">2</span></button>
+  <button onclick="go('wallet')">🪙 Wallet na Cashback</button>
+  <button onclick="go('account')">👤 Akaunti yangu</button>
+  <button onclick="toggleLang()">🌐 Kiswahili / English</button>
+  <button onclick="go('settings')">⚙️ Settings</button>
+</nav>
+
+<main>
+
+<section id="home" class="screen active">
+  <div class="hero" style="background:url('hero.jpg') center/cover no-repeat;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:20px">
+    <h1 style="color:#fff;max-width:58%;margin:0;text-shadow:0 2px 6px rgba(0,0,0,.6)">Soko, Chat na Cashback - Sehemu Moja!</h1>
+    <p style="color:#fff;max-width:58%;text-shadow:0 1px 4px rgba(0,0,0,.6)">Nunua na uuze Tanzania nzima.</p>
+    <button class="btn btn-y" style="width:auto" onclick="go('market')">🛒 Anza Kununua</button>
+  </div>
+  <input placeholder="🔍 Tafuta bidhaa..." oninput="searchFromHome(this.value)">
+  <div class="grid">
+    <div class="tile" onclick="go('home')"><div>🏠</div>Nyumbani</div>
+    <div class="tile" onclick="go('market')"><div>🛒</div>Soko</div>
+    <div class="tile" onclick="go('post')"><div>📤</div>Weka Bidhaa</div>
+    <div class="tile" onclick="go('driver')"><div>🚚</div>Dereva</div>
+    <div class="tile" onclick="go('library')"><div>📚</div>Library</div>
+    <div class="tile" onclick="go('orders')"><div>📦</div>Maagizo</div>
+  </div>
+  <div class="card">
+    <b>🪙 Token Zangu: <span id="tokensHome">0</span></b>
+    <p class="small">Token 11,000 ni sawa na TSh 10,000. Nunua bidhaa upate cashback ya token.</p>
+    <button class="btn" onclick="go('wallet')">Fungua Wallet</button>
+  </div>
+  <h2>🔥 Bidhaa Bora</h2>
+  <div class="grid" id="bestProducts"></div>
+</section>
+
+<section id="market" class="screen">
+  <h2>🛒 Soko</h2>
+  <input id="search" placeholder="🔍 Tafuta bidhaa, aina au mkoa..." oninput="renderProducts()">
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="products"></div>
+  <div class="card">
+    <b>🧺 Kikapu: <span id="cartCount">0</span> bidhaa</b>
+    <p class="price" id="cartTotal">TSh 0</p>
+    <label class="small">Chagua kituo cha kuchukua mzigo:</label>
+    <select id="station">
+      <option>Kimandolu, Arusha</option>
+      <option>Sanawari, Arusha</option>
+      <option>Moshono, Arusha</option>
+    </select>
+    <button class="btn btn-y" onclick="checkout()">✅ Kamilisha Agizo</button>
+  </div>
+</section>
+
+<section id="post" class="screen">
+  <h2>📤 Post Bidhaa</h2>
+  <p class="small">Pakia picha ya bidhaa, kisha jaza taarifa zote kwa kuandika.</p>
+  <div class="upload-box">
+    <div id="preview"><div style="font-size:52px">🖼️</div><p class="small">Bado hujachagua picha</p></div>
+    <div class="two">
+      <button class="btn" onclick="document.getElementById('galleryInput').click()">🖼️ Gallery</button>
+      <button class="btn btn-y" onclick="document.getElementById('cameraInput').click()">📷 Camera</button>
+    </div>
+    <input type="file" id="galleryInput" accept="image/*" hidden onchange="previewPhoto(this)">
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden onchange="previewPhoto(this)">
+  </div>
+  <input id="pName" placeholder="Bidhaa inaitwaje? Mfano: Simu Tecno Spark 20">
+  <input id="pType" placeholder="Aina ya bidhaa. Mfano: Simu, Mavazi, Chakula">
+  <input id="pPrice" type="number" placeholder="Bei ya bidhaa kwa TSh">
+  <input id="pRegion" placeholder="Mkoa bidhaa ilipo. Mfano: Arusha">
+  <input id="pArea" placeholder="Sehemu gani ndani ya mkoa? Mfano: Kimandolu">
+  <input id="pPhone" type="tel" placeholder="Namba yako ya simu. Mfano: 07XX XXX XXX">
+  <textarea id="pDesc" placeholder="Maelezo zaidi ya bidhaa"></textarea>
+  <button class="btn" onclick="postProduct()">📤 Chapisha Bidhaa</button>
+</section>
+
+<section id="driver" class="screen">
+  <h2>🚚 Dereva</h2>
+  <div class="card">
+    <div class="product-img">🛵</div>
+    <b>Omba usafirishaji wa mzigo</b>
+    <p class="small">Dereva wa TinTon atachukua mzigo wako na kuupeleka kituoni.</p>
+    <input id="dFrom" placeholder="Mzigo unatoka wapi?">
+    <input id="dTo" placeholder="Unapelekwa wapi?">
+    <input id="dPhone" placeholder="Namba yako ya simu">
+    <button class="btn" onclick="requestDriver()">🚚 Omba Dereva</button>
+  </div>
+  <div id="driverResult"></div>
+</section>
+
+<section id="library" class="screen">
+  <h2>📚 Library</h2>
+  <p class="small">Bonyeza kitabu kukisoma ukurasa kwa ukurasa.</p>
+  <div id="articles"></div>
+</section>
+
+<section id="reader" class="screen">
+  <button class="btn" style="width:auto" onclick="go('library')">⬅️ Rudi Library</button>
+  <h2 id="readerTitle" style="margin-top:14px"></h2>
+  <p class="small" id="readerMeta"></p>
+  <div class="reader-page" id="readerPage"></div>
+  <div class="reader-nav">
+    <button class="btn" id="prevPageBtn" onclick="changePage(-1)">⬅️ Nyuma</button>
+    <b id="pageNumber"></b>
+    <button class="btn btn-y" id="nextPageBtn" onclick="changePage(1)">Mbele ➡️</button>
+  </div>
+</section>
+
+<section id="orders" class="screen">
+  <h2>📦 Maagizo Yangu</h2>
+  <div id="orderList"><p class="small">Bado huna agizo. Nenda sokoni uanze kununua.</p></div>
+</section>
+
+<section id="chat" class="screen">
+  <div class="chat-head">
+    <div><b id="chatName">TinTon Market</b><div class="small" id="chatStatus">🟢 Yupo mtandaoni</div></div>
+    <button class="icon-btn" title="Video Call" onclick="startVideo()">📹</button>
+  </div>
+  <div class="chat-box" id="chatBox">
+    <div class="msg them">Karibu TinTon Market 👋 Tunaweza kukusaidia nini leo?</div>
+  </div>
+  <div class="row">
+    <button class="icon-btn" title="Tuma picha" onclick="document.getElementById('chatPhoto').click()">🖼️</button>
+    <input type="file" id="chatPhoto" accept="image/*" hidden onchange="sendChatPhoto(this)">
+    <input id="chatInput" placeholder="Andika ujumbe..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="btn" onclick="sendChat()">Tuma</button>
+  </div>
+</section>
+
+<section id="notifications" class="screen">
+  <h2>🔔 Notifications</h2>
+  <div id="notifList"></div>
+  <button class="btn" onclick="clearNotifs()">Soma Zote</button>
+</section>
+
+<section id="wallet" class="screen">
+  <h2>🪙 Wallet na Cashback</h2>
+  <div class="card">
+    <p class="small">Token zako</p>
+    <p class="price" style="font-size:32px">🪙 <span id="tokens">0</span></p>
+    <p>Thamani yake: <b id="tokenValue">TSh 0</b></p>
+    <p class="small">Token 11,000 = TSh 10,000. Kiwango cha kuanza kutoa ni token 11,000.</p>
+    <div class="progress"><div id="tokenBar"></div></div>
+    <p class="small" id="tokenLeft"></p>
+  </div>
+  <div class="card">
+    <b>Toa pesa kwenda kwenye simu yako</b>
+    <select id="network">
+      <option>M-Pesa (Vodacom)</option>
+      <option>Tigo Pesa</option>
+      <option>Airtel Money</option>
+      <option>Halopesa</option>
+    </select>
+    <input id="withdrawPhone" type="tel" placeholder="Namba ya simu ya kupokea pesa">
+    <button class="btn btn-y" id="withdrawBtn" onclick="withdraw()">💸 Toa Pesa</button>
+  </div>
+  <div class="card">
+    <b>Jinsi cashback inavyofanya kazi</b>
+    <p class="small">Kila ununuzi unakurudishia cashback ya token. Token zikifika 11,000, bonyeza Toa Pesa, zinabadilika kuwa TSh 10,000 na kuingia kwenye akaunti ya simu yako.</p>
+  </div>
+</section>
+
+<section id="account" class="screen">
+  <h2>👤 Akaunti Yangu</h2>
+  <div class="card" style="text-align:center">
+    <div class="product-img">👤</div>
+    <h3 id="accName">Nelson Mwasha</h3>
+    <p class="small">Arusha, Tanzania</p>
+  </div>
+  <input id="nameInput" placeholder="Badili jina lako">
+  <input id="phoneInput" placeholder="Namba ya simu">
+  <button class="btn" onclick="saveAccount()">💾 Hifadhi</button>
+</section>
+
+<section id="settings" class="screen">
+  <h2>⚙️ Settings</h2>
+  <div class="card"><b>Lugha / Language</b>
+    <button class="btn" onclick="toggleLang()">🌐 Kiswahili / English</button></div>
+  <div class="card"><b>Kituo unachopendelea</b>
+    <select onchange="toast('Kituo kimehifadhiwa: '+this.value)">
+      <option>Kimandolu, Arusha</option><option>Sanawari, Arusha</option><option>Moshono, Arusha</option>
+    </select></div>
+  <div class="card"><b>Notifications</b>
+    <p class="small">Pokea taarifa mzigo wako ukifika kituoni.</p>
+    <button class="btn" onclick="toast('Notifications zimewashwa 🔔')">Washa Notifications</button></div>
+
+  <div class="card">
+    <b>📚 Andika Kitabu (Mmiliki tu)</b>
+    <p class="small">Andika jina la kitabu, kisha ongeza kurasa moja baada ya nyingine. Ukimaliza, chapisha, kitaonekana Library.</p>
+    <input id="bookPassword" type="password" placeholder="🔐 Password ya mmiliki">
+    <input id="bookTitle" placeholder="📖 Jina la kitabu">
+    <input id="bookAuthor" placeholder="✍️ Mwandishi">
+    <input id="bookCategory" placeholder="🏷️ Aina ya kitabu. Mfano: Biashara, Kilimo, Hadithi">
+    <textarea id="bookPage" rows="8" placeholder="Andika ukurasa huu hapa..."></textarea>
+    <button class="btn" onclick="addBookPage()">➕ Ongeza Ukurasa Huu</button>
+    <div id="draftPages"></div>
+    <button class="btn btn-y" onclick="publishBook()">📚 Chapisha Kitabu Library</button>
+  </div>
+
+  <div class="card">
+    <b>🔐 Badili Password ya Mmiliki</b>
+    <input id="oldPassword" type="password" placeholder="Password ya sasa">
+    <input id="newPassword" type="password" placeholder="Password mpya">
+    <input id="confirmPassword" type="password" placeholder="Rudia password mpya">
+    <button class="btn" onclick="changeOwnerPassword()">🔐 Badili Password</button>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottom">
+  <button class="on" data-nav="home" onclick="go('home')"><b>🏠</b>Nyumbani</button>
+  <button data-nav="market" onclick="go('market')"><b>🛒</b>Soko</button>
+  <button data-nav="post" onclick="go('post')"><b>➕</b>Weka Bidhaa</button>
+  <button data-nav="chat" onclick="location.href='chat.html'"><b>💬</b>Ujumbe</button>
+  <button data-nav="account" onclick="go('account')"><b>👤</b>Akaunti</button>
+</nav>
+
+<div id="videoBox">
+  <h3>📹 Video Call na <span id="videoName">TinTon Market</span></h3>
+  <video id="myVideo" autoplay muted playsinline></video>
+  <p class="small" style="color:#ddd">Camera yako imewashwa. Mtu wa upande wa pili ataunganishwa mfumo wa database ukiwekwa.</p>
+  <button class="btn" style="max-width:260px;background:#e53935" onclick="endVideo()">📵 Kata Simu</button>
 </div>
 
-<div id="loading" class="box"><p>Inafungua...</p></div>
+<div id="toast"></div>
 
-<div id="authBox" class="box hidden">
-<h2>Karibu TinTon Chat</h2>
-<p id="authIntro">Jisajili mara moja tu. Baada ya hapo utaingia moja kwa moja kama WhatsApp.</p>
-<input id="name" placeholder="Jina lako">
-<input id="phone" placeholder="Namba ya simu mfano 0712345678" inputmode="tel">
-<input id="password" type="password" placeholder="Password (angalau herufi 6)">
-<button onclick="endelea()" style="width:100%">Endelea</button>
-<p id="authMsg"></p>
-</div>
-
-<div id="homeBox" class="box hidden">
-<h3 id="hello"></h3>
-<button id="notifBtn" onclick="washaNotifications()">🔔 Washa Notifications</button>
-<button class="gray" onclick="logout()">Toka</button>
-<p id="notice"></p>
-<h3>Watu waliopo</h3>
-<div id="users"></div>
-</div>
-
-<div id="chatBox" class="box hidden">
-<button class="gray" onclick="backHome()">← Rudi</button>
-<h3 id="chatTitle"></h3>
-<button onclick="startCall()">📹 Piga Video</button>
-<div id="messages"></div>
-<div class="row">
-<input id="msgInput" placeholder="Andika ujumbe" onkeydown="if(event.key==='Enter')sendMsg()">
-<button onclick="sendMsg()">Tuma</button>
-</div>
-</div>
-
-<div id="incoming" class="box hidden">
-<h3 id="incomingText"></h3>
-<button onclick="acceptCall()">✅ Jibu</button>
-<button class="red" onclick="rejectCall()">❌ Kataa</button>
-</div>
-
-<div id="callBox" class="hidden">
-<video id="remoteVideo" autoplay playsinline></video>
-<video id="localVideo" autoplay playsinline muted></video>
-<p id="callStatus">Inaunganisha...</p>
-<button class="red" onclick="hangup()">📞 Kata Simu</button>
-</div>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyBGbaxQDmo_2eKlVt1rXssRcSwZgJs-qr4",
-  authDomain: "tinton-market.firebaseapp.com",
-  databaseURL: "https://tinton-market-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "tinton-market",
-  storageBucket: "tinton-market.firebasestorage.app",
-  messagingSenderId: "172090648564",
-  appId: "1:172090648564:web:6218ad139ba3526f7dfba1",
-  measurementId: "G-H6D9EEXCLX"
-};
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-
-let me=null, myName="", myPhone="", other=null, chatId=null;
-let unsubUsers=null, unsubMsgs=null, unsubIncoming=null;
-let pc=null, localStream=null, currentCallId=null, incomingCall=null;
-let unsubCall=null, unsubCand=null;
-let ringTimer=null, audioCtx=null;
-let msgListeners={};
-
-const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-let targetPhone = params.get("to") || sessionStorage.getItem("pendingTo") || "";
-let targetName  = params.get("name") || sessionStorage.getItem("pendingName") || "";
-if(targetPhone){
-  sessionStorage.setItem("pendingTo", targetPhone);
-  sessionStorage.setItem("pendingName", targetName);
-  $("authIntro").textContent = "Jisajili mara moja tu, kisha mazungumzo na " + (targetName || "muuzaji") + " yatafunguka yenyewe.";
-}
-
-function normPhone(p){
-  let d = (p||"").replace(/\D/g,"");
-  if(d.startsWith("255")) d = "0" + d.slice(3);
-  if(d.length===9) d = "0" + d;
-  return d;
-}
-function esc(s){ const d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
-
-/* ---------- NOTIFICATIONS ---------- */
-function updateNotifBtn(){
-  const b = $("notifBtn");
-  if(!("Notification" in window)){ b.textContent = "🔕 Browser hii haiungi mkono notifications"; b.disabled = true; return; }
-  if(Notification.permission === "granted"){ b.textContent = "🔔 Notifications zimewashwa ✅"; b.disabled = true; }
-  else if(Notification.permission === "denied"){ b.textContent = "🔕 Notifications zimezuiwa, ziruhusu kwenye settings za browser"; }
-  else { b.textContent = "🔔 Washa Notifications"; }
-}
-async function washaNotifications(){
-  if(!("Notification" in window)) return;
-  await Notification.requestPermission();
-  updateNotifBtn();
-  if(Notification.permission === "granted"){
-    new Notification("TinTon Chat", {body:"Notifications zimewashwa ✅ Utajulishwa ujumbe au simu ikiingia."});
-    beep(880, 0.15);
-  }
-}
-function beep(freq, secs){
-  try{
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = freq; o.connect(g); g.connect(audioCtx.destination);
-    g.gain.setValueAtTime(0.25, audioCtx.currentTime);
-    o.start(); o.stop(audioCtx.currentTime + secs);
-  }catch(e){}
-}
-function notify(title, body){
-  if(navigator.vibrate) navigator.vibrate([200,100,200]);
-  beep(880, 0.15);
-  if("Notification" in window && Notification.permission === "granted" && document.hidden){
-    const n = new Notification(title, {body:body, icon:"logo.svg"});
-    n.onclick = ()=>{ window.focus(); n.close(); };
-  }
-}
-function startRinging(){
-  stopRinging();
-  const ring = ()=>{ beep(660,0.3); setTimeout(()=>beep(660,0.3),400);
-    if(navigator.vibrate) navigator.vibrate([400,200,400]); };
-  ring();
-  ringTimer = setInterval(ring, 1800);
-}
-function stopRinging(){ if(ringTimer){ clearInterval(ringTimer); ringTimer = null; } }
-
-function listenAllMessages(){
-  db.collection("chats").where("participants","array-contains",me.uid)
-  .onSnapshot(snap=>{
-    snap.forEach(chatDoc=>{
-      const cid = chatDoc.id;
-      if(msgListeners[cid]) return;
-      let first = true;
-      msgListeners[cid] = chatDoc.ref.collection("messages")
-        .orderBy("createdAt","desc").limit(1)
-        .onSnapshot(s=>{
-          if(first){ first = false; return; }
-          s.docChanges().forEach(c=>{
-            if(c.type !== "added") return;
-            const m = c.doc.data();
-            if(m.senderId === me.uid) return;
-            if(cid === chatId && !document.hidden) return;
-            const age = m.createdAt ? Date.now() - m.createdAt.toMillis() : 0;
-            if(age > 60000) return;
-            notify("💬 Ujumbe mpya TinTon Chat", m.text);
-          });
-        });
-    });
-  });
-}
-/* ---------- MWISHO WA NOTIFICATIONS ---------- */
-
-async function endelea(){
-  const phone = normPhone($("phone").value);
-  const pass  = $("password").value;
-  const name  = $("name").value.trim();
-  if(phone.length!==10){ $("authMsg").textContent="Andika namba sahihi ya simu, mfano 0712345678"; return; }
-  if(pass.length<6){ $("authMsg").textContent="Password iwe angalau herufi 6"; return; }
-  localStorage.setItem("pendingProfile", JSON.stringify({name:name, phone:phone}));
-  const email = phone + "@tinton.app";
-  $("authMsg").textContent = "Subiri kidogo...";
-  try{
-    await auth.signInWithEmailAndPassword(email, pass);
-  }catch(e){
-    if(!name){ $("authMsg").textContent="Kama ni mara yako ya kwanza, andika jina lako kisha bonyeza Endelea tena."; return; }
-    try{
-      await auth.createUserWithEmailAndPassword(email, pass);
-    }catch(e2){
-      $("authMsg").textContent = (e2.code==="auth/email-already-in-use")
-        ? "Namba hii imeshajisajili, password uliyoandika si sahihi."
-        : e2.message;
-    }
-  }
-}
-
-async function logout(){
-  if(me) await db.collection("users").doc(me.uid).update({online:false});
-  await auth.signOut();
-  location.href = "index.html";
-}
-
-auth.onAuthStateChanged(async user=>{
-  $("loading").classList.add("hidden");
-  if(!user){ $("authBox").classList.remove("hidden"); return; }
-  me = user;
-  const ref = db.collection("users").doc(me.uid);
-  const doc = await ref.get();
-  if(doc.exists){
-    myName = doc.data().name || "Mtumiaji";
-    myPhone = normPhone(doc.data().phone || "");
-    await ref.set({online:true, phoneKey:myPhone,
-      lastSeen:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  }else{
-    const p = JSON.parse(localStorage.getItem("pendingProfile") || "{}");
-    myName = p.name || "Mtumiaji";
-    myPhone = normPhone(p.phone || "");
-    await ref.set({name:myName, phone:myPhone, phoneKey:myPhone, online:true,
-      lastSeen:firebase.firestore.FieldValue.serverTimestamp()});
-  }
-  $("authBox").classList.add("hidden");
-  $("homeBox").classList.remove("hidden");
-  $("hello").textContent = "Karibu, " + myName;
-  updateNotifBtn();
-  listenUsers(); listenIncoming(); listenAllMessages();
-  if(targetPhone) openChatByPhone(targetPhone, targetName);
-});
-
-async function openChatByPhone(phone, name){
-  const p = normPhone(phone);
-  sessionStorage.removeItem("pendingTo");
-  sessionStorage.removeItem("pendingName");
-  targetPhone = "";
-  if(p === myPhone){ $("notice").textContent = "Hii ni bidhaa yako mwenyewe."; return; }
-  let snap = await db.collection("users").where("phoneKey","==",p).limit(1).get();
-  if(snap.empty) snap = await db.collection("users").where("phone","==",p).limit(1).get();
-  if(snap.empty){
-    $("notice").innerHTML = esc(name || p) + " bado hajajisajili TinTon Chat. " +
-      '<a href="tel:' + p + '">📞 Mpigie simu</a>';
-    return;
-  }
-  const d = snap.docs[0];
-  openChat(d.id, d.data());
-}
-
-function listenUsers(){
-  if(unsubUsers) unsubUsers();
-  unsubUsers = db.collection("users").onSnapshot(snap=>{
-    $("users").innerHTML = "";
-    snap.forEach(d=>{
-      if(d.id===me.uid) return;
-      const u = d.data();
-      const div = document.createElement("div");
-      div.className = "user";
-      div.innerHTML = "<span><b>"+esc(u.name)+"</b><br>"+esc(u.phone||"")+"</span><span>"+(u.online?"🟢":"⚪")+"</span>";
-      div.onclick = ()=>openChat(d.id,u);
-      $("users").appendChild(div);
-    });
-  });
-}
-
-async function openChat(uid,u){
-  other = {uid:uid, name:u.name};
-  chatId = [me.uid,uid].sort().join("_");
-  await db.collection("chats").doc(chatId).set({
-    participants:[me.uid,uid],
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  },{merge:true});
-  $("homeBox").classList.add("hidden");
-  $("chatBox").classList.remove("hidden");
-  $("chatTitle").textContent = u.name;
-  if(unsubMsgs) unsubMsgs();
-  unsubMsgs = db.collection("chats").doc(chatId).collection("messages")
-    .orderBy("createdAt").onSnapshot(snap=>{
-      $("messages").innerHTML = "";
-      snap.forEach(d=>{
-        const m = d.data();
-        const div = document.createElement("div");
-        div.className = "msg " + (m.senderId===me.uid ? "me" : "them");
-        div.textContent = m.text;
-        $("messages").appendChild(div);
-      });
-      $("messages").scrollTop = $("messages").scrollHeight;
-    });
-}
-function backHome(){
-  $("chatBox").classList.add("hidden");
-  $("homeBox").classList.remove("hidden");
-}
-async function sendMsg(){
-  const text = $("msgInput").value.trim();
-  if(!text || !chatId) return;
-  $("msgInput").value = "";
-  await db.collection("chats").doc(chatId).collection("messages").add({
-    text:text, senderId:me.uid,
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-}
-
-function makePC(){
-  pc = new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
-  pc.ontrack = e=>{ $("remoteVideo").srcObject = e.streams[0]; $("callStatus").textContent = "Mnaongea"; };
-  return pc;
-}
-async function getMedia(){
-  localStream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-  $("localVideo").srcObject = localStream;
-  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
-}
-function showCall(){ $("callBox").classList.remove("hidden"); }
-
-async function startCall(){
-  if(!other) return;
-  showCall(); $("callStatus").textContent = "Inaita " + other.name + "...";
-  makePC(); await getMedia();
-  const callRef = db.collection("calls").doc();
-  currentCallId = callRef.id;
-  pc.onicecandidate = e=>{
-    if(e.candidate) callRef.collection("callerCandidates").add(e.candidate.toJSON());
-  };
-  const offer = await pc.createOffer();
-  await pc.setLocalDescription(offer);
-  await callRef.set({
-    callerId:me.uid, calleeId:other.uid, callerName:myName,
-    status:"ringing", offer:{type:offer.type, sdp:offer.sdp},
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  unsubCall = callRef.onSnapshot(async d=>{
-    const data = d.data(); if(!data) return;
-    if(data.answer && !pc.currentRemoteDescription){
-      await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-    }
-    if(data.status==="ended" || data.status==="rejected") endLocal();
-  });
-  unsubCand = callRef.collection("calleeCandidates").onSnapshot(s=>{
-    s.docChanges().forEach(c=>{
-      if(c.type==="added") pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
-    });
-  });
-}
-
-function listenIncoming(){
-  if(unsubIncoming) unsubIncoming();
-  unsubIncoming = db.collection("calls").where("calleeId","==",me.uid)
-  .onSnapshot(snap=>{
-    snap.docChanges().forEach(c=>{
-      const data = c.doc.data();
-      const age = data.createdAt ? Date.now() - data.createdAt.toMillis() : 0;
-      if(data.status==="ringing" && !incomingCall && age < 60000){
-        incomingCall = {id:c.doc.id, ...data};
-        other = {uid:data.callerId, name:data.callerName};
-        $("incomingText").textContent = "📹 " + data.callerName + " anakupigia video";
-        $("incoming").classList.remove("hidden");
-        notify("📹 Simu ya video TinTon", data.callerName + " anakupigia");
-        startRinging();
-      }
-      if(incomingCall && c.doc.id === incomingCall.id && data.status !== "ringing"){
-        incomingCall = null;
-        $("incoming").classList.add("hidden");
-        stopRinging();
-      }
-    });
-  });
-}
-async function acceptCall(){
-  stopRinging();
-  $("incoming").classList.add("hidden");
-  showCall(); $("callStatus").textContent = "Inaunganisha...";
-  const callRef = db.collection("calls").doc(incomingCall.id);
-  currentCallId = incomingCall.id;
-  makePC(); await getMedia();
-  pc.onicecandidate = e=>{
-    if(e.candidate) callRef.collection("calleeCandidates").add(e.candidate.toJSON());
-  };
-  await pc.setRemoteDescription(new RTCSessionDescription(incomingCall.offer));
-  const answer = await pc.createAnswer();
-  await pc.setLocalDescription(answer);
-  await callRef.update({answer:{type:answer.type, sdp:answer.sdp}, status:"accepted"});
-  unsubCand = callRef.collection("callerCandidates").onSnapshot(s=>{
-    s.docChanges().forEach(c=>{
-      if(c.type==="added") pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
-    });
-  });
-  unsubCall = callRef.onSnapshot(d=>{
-    if(d.data() && d.data().status==="ended") endLocal();
-  });
-  incomingCall = null;
-}
-async function rejectCall(){
-  stopRinging();
-  if(incomingCall) await db.collection("calls").doc(incomingCall.id).update({status:"rejected"});
-  incomingCall = null;
-  $("incoming").classList.add("hidden");
-}
-async function hangup(){
-  if(currentCallId) await db.collection("calls").doc(currentCallId).update({status:"ended"});
-  endLocal();
-}
-function endLocal(){
-  stopRinging();
-  if(pc) pc.close(); pc = null;
-  if(localStream) localStream.getTracks().forEach(t=>t.stop());
-  if(unsubCall) unsubCall();
-  if(unsubCand) unsubCand();
-  currentCallId = null;
-  $("callBox").classList.add("hidden");
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>
