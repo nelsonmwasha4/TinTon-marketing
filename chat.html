@@ -7,6 +7,7 @@
 <style>
 body{font-family:Arial,sans-serif;margin:0;background:#ece5dd}
 header{background:#075e54;color:#fff;padding:14px;font-size:20px;font-weight:bold}
+header a{color:#fff;text-decoration:none;font-size:15px;float:right}
 .box{max-width:520px;margin:20px auto;background:#fff;padding:18px;border-radius:12px}
 input{width:100%;box-sizing:border-box;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
 button{padding:11px 16px;border:0;border-radius:8px;background:#25d366;color:#fff;font-weight:bold;cursor:pointer}
@@ -23,21 +24,24 @@ button.gray{background:#777} button.red{background:#e53935}
 </style>
 </head>
 <body>
-<header>TinTon Chat</header>
+<header>TinTon Chat <a href="index.html">← Sokoni</a></header>
 
-<div id="authBox" class="box">
-<h2>Ingia / Jisajili</h2>
-<input id="name" placeholder="Jina lako (kwa kujisajili)">
+<div id="loading" class="box"><p>Inafungua...</p></div>
+
+<div id="authBox" class="box hidden">
+<h2>Karibu TinTon Chat</h2>
+<p id="authIntro">Jisajili mara moja tu. Baada ya hapo utaingia moja kwa moja kama WhatsApp.</p>
+<input id="name" placeholder="Jina lako">
 <input id="phone" placeholder="Namba ya simu mfano 0712345678" inputmode="tel">
-<input id="password" type="password" placeholder="Password">
-<button onclick="register()">Jisajili</button>
-<button class="gray" onclick="login()">Ingia</button>
+<input id="password" type="password" placeholder="Password (angalau herufi 6)">
+<button onclick="endelea()" style="width:100%">Endelea</button>
 <p id="authMsg"></p>
 </div>
 
 <div id="homeBox" class="box hidden">
 <h3 id="hello"></h3>
 <button class="gray" onclick="logout()">Toka</button>
+<p id="notice"></p>
 <h3>Watu waliopo</h3>
 <div id="users"></div>
 </div>
@@ -48,7 +52,7 @@ button.gray{background:#777} button.red{background:#e53935}
 <button onclick="startCall()">📹 Piga Video</button>
 <div id="messages"></div>
 <div class="row">
-<input id="msgInput" placeholder="Andika ujumbe">
+<input id="msgInput" placeholder="Andika ujumbe" onkeydown="if(event.key==='Enter')sendMsg()">
 <button onclick="sendMsg()">Tuma</button>
 </div>
 </div>
@@ -83,88 +87,140 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
-let me=null, myName="", other=null, chatId=null;
+let me=null, myName="", myPhone="", other=null, chatId=null;
 let unsubUsers=null, unsubMsgs=null, unsubIncoming=null;
 let pc=null, localStream=null, currentCallId=null, incomingCall=null;
 let unsubCall=null, unsubCand=null;
 
 const $ = id => document.getElementById(id);
-function emailFromPhone(){
-  let p=$("phone").value.replace(/\D/g,"");
-  if(p.startsWith("255")) p="0"+p.slice(3);
-  return p+"@tinton.app";
+const params = new URLSearchParams(location.search);
+let targetPhone = params.get("to") || sessionStorage.getItem("pendingTo") || "";
+let targetName  = params.get("name") || sessionStorage.getItem("pendingName") || "";
+if(targetPhone){
+  sessionStorage.setItem("pendingTo", targetPhone);
+  sessionStorage.setItem("pendingName", targetName);
+  $("authIntro").textContent = "Jisajili mara moja tu, kisha mazungumzo na " + (targetName || "muuzaji") + " yatafunguka yenyewe.";
 }
-async function register(){
+
+function normPhone(p){
+  let d = (p||"").replace(/\D/g,"");
+  if(d.startsWith("255")) d = "0" + d.slice(3);
+  if(d.length===9) d = "0" + d;
+  return d;
+}
+function esc(s){ const d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+
+async function endelea(){
+  const phone = normPhone($("phone").value);
+  const pass  = $("password").value;
+  const name  = $("name").value.trim();
+  if(phone.length!==10){ $("authMsg").textContent="Andika namba sahihi ya simu, mfano 0712345678"; return; }
+  if(pass.length<6){ $("authMsg").textContent="Password iwe angalau herufi 6"; return; }
+  localStorage.setItem("pendingProfile", JSON.stringify({name:name, phone:phone}));
+  const email = phone + "@tinton.app";
+  $("authMsg").textContent = "Subiri kidogo...";
   try{
-    const cred=await auth.createUserWithEmailAndPassword(emailFromPhone(),$("password").value);
-    await db.collection("users").doc(cred.user.uid).set({
-      name:$("name").value||"Mtumiaji",
-      phone:$("phone").value,
-      online:true,
-      lastSeen:firebase.firestore.FieldValue.serverTimestamp()
-    });
-  }catch(e){ $("authMsg").textContent=e.message; }
+    await auth.signInWithEmailAndPassword(email, pass);
+  }catch(e){
+    if(!name){ $("authMsg").textContent="Kama ni mara yako ya kwanza, andika jina lako kisha bonyeza Endelea tena."; return; }
+    try{
+      await auth.createUserWithEmailAndPassword(email, pass);
+    }catch(e2){
+      $("authMsg").textContent = (e2.code==="auth/email-already-in-use")
+        ? "Namba hii imeshajisajili, password uliyoandika si sahihi."
+        : e2.message;
+    }
+  }
 }
-async function login(){
-  try{ await auth.signInWithEmailAndPassword(emailFromPhone(),$("password").value); }
-  catch(e){ $("authMsg").textContent="Namba au password si sahihi"; }
-}
+
 async function logout(){
   if(me) await db.collection("users").doc(me.uid).update({online:false});
-  auth.signOut(); location.reload();
+  await auth.signOut();
+  location.href = "index.html";
 }
 
 auth.onAuthStateChanged(async user=>{
-  if(!user) return;
-  me=user;
-  const doc=await db.collection("users").doc(me.uid).get();
-  if(doc.exists){ myName=doc.data().name; }
-  await db.collection("users").doc(me.uid).set({online:true},{merge:true});
+  $("loading").classList.add("hidden");
+  if(!user){ $("authBox").classList.remove("hidden"); return; }
+  me = user;
+  const ref = db.collection("users").doc(me.uid);
+  const doc = await ref.get();
+  if(doc.exists){
+    myName = doc.data().name || "Mtumiaji";
+    myPhone = normPhone(doc.data().phone || "");
+    await ref.set({online:true, phoneKey:myPhone,
+      lastSeen:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  }else{
+    const p = JSON.parse(localStorage.getItem("pendingProfile") || "{}");
+    myName = p.name || "Mtumiaji";
+    myPhone = normPhone(p.phone || "");
+    await ref.set({name:myName, phone:myPhone, phoneKey:myPhone, online:true,
+      lastSeen:firebase.firestore.FieldValue.serverTimestamp()});
+  }
   $("authBox").classList.add("hidden");
   $("homeBox").classList.remove("hidden");
-  $("hello").textContent="Karibu, "+myName;
+  $("hello").textContent = "Karibu, " + myName;
   listenUsers(); listenIncoming();
+  if(targetPhone) openChatByPhone(targetPhone, targetName);
 });
+
+async function openChatByPhone(phone, name){
+  const p = normPhone(phone);
+  sessionStorage.removeItem("pendingTo");
+  sessionStorage.removeItem("pendingName");
+  targetPhone = "";
+  if(p === myPhone){ $("notice").textContent = "Hii ni bidhaa yako mwenyewe."; return; }
+  let snap = await db.collection("users").where("phoneKey","==",p).limit(1).get();
+  if(snap.empty) snap = await db.collection("users").where("phone","==",p).limit(1).get();
+  if(snap.empty){
+    $("notice").innerHTML = esc(name || p) + " bado hajajisajili TinTon Chat. " +
+      '<a href="tel:' + p + '">📞 Mpigie simu</a>';
+    return;
+  }
+  const d = snap.docs[0];
+  openChat(d.id, d.data());
+}
 
 function listenUsers(){
   if(unsubUsers) unsubUsers();
-  unsubUsers=db.collection("users").onSnapshot(snap=>{
-    $("users").innerHTML="";
+  unsubUsers = db.collection("users").onSnapshot(snap=>{
+    $("users").innerHTML = "";
     snap.forEach(d=>{
       if(d.id===me.uid) return;
-      const u=d.data();
-      const div=document.createElement("div");
-      div.className="user";
-      div.innerHTML="<span><b>"+u.name+"</b><br>"+(u.phone||"")+"</span><span>"+(u.online?"🟢":"⚪")+"</span>";
-      div.onclick=()=>openChat(d.id,u);
+      const u = d.data();
+      const div = document.createElement("div");
+      div.className = "user";
+      div.innerHTML = "<span><b>"+esc(u.name)+"</b><br>"+esc(u.phone||"")+"</span><span>"+(u.online?"🟢":"⚪")+"</span>";
+      div.onclick = ()=>openChat(d.id,u);
       $("users").appendChild(div);
     });
   });
 }
 
 async function openChat(uid,u){
-  other={uid:uid,name:u.name};
-  chatId=[me.uid,uid].sort().join("_");
+  other = {uid:uid, name:u.name};
+  chatId = [me.uid,uid].sort().join("_");
   await db.collection("chats").doc(chatId).set({
     participants:[me.uid,uid],
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   },{merge:true});
   $("homeBox").classList.add("hidden");
   $("chatBox").classList.remove("hidden");
-  $("chatTitle").textContent=u.name;
+  $("chatTitle").textContent = u.name;
   if(unsubMsgs) unsubMsgs();
-  unsubMsgs=db.collection("chats").doc(chatId).collection("messages")
+  unsubMsgs = db.collection("chats").doc(chatId).collection("messages")
     .orderBy("createdAt").onSnapshot(snap=>{
-      $("messages").innerHTML="";
+      $("messages").innerHTML = "";
       snap.forEach(d=>{
-        const m=d.data();
-        const div=document.createElement("div");
-        div.className="msg "+(m.senderId===me.uid?"me":"them");
-        div.textContent=m.text;
+        const m = d.data();
+        const div = document.createElement("div");
+        div.className = "msg " + (m.senderId===me.uid ? "me" : "them");
+        div.textContent = m.text;
         $("messages").appendChild(div);
       });
-      $("messages").scrollTop=$("messages").scrollHeight;
+      $("messages").scrollTop = $("messages").scrollHeight;
     });
 }
 function backHome(){
@@ -172,51 +228,51 @@ function backHome(){
   $("homeBox").classList.remove("hidden");
 }
 async function sendMsg(){
-  const text=$("msgInput").value.trim();
-  if(!text||!chatId) return;
-  $("msgInput").value="";
+  const text = $("msgInput").value.trim();
+  if(!text || !chatId) return;
+  $("msgInput").value = "";
   await db.collection("chats").doc(chatId).collection("messages").add({
-    text:text,senderId:me.uid,
+    text:text, senderId:me.uid,
     createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
 }
 
 function makePC(){
-  pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
-  pc.ontrack=e=>{ $("remoteVideo").srcObject=e.streams[0]; $("callStatus").textContent="Mnaongea"; };
+  pc = new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  pc.ontrack = e=>{ $("remoteVideo").srcObject = e.streams[0]; $("callStatus").textContent = "Mnaongea"; };
   return pc;
 }
 async function getMedia(){
-  localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-  $("localVideo").srcObject=localStream;
+  localStream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+  $("localVideo").srcObject = localStream;
   localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
 }
 function showCall(){ $("callBox").classList.remove("hidden"); }
 
 async function startCall(){
   if(!other) return;
-  showCall(); $("callStatus").textContent="Inaita "+other.name+"...";
+  showCall(); $("callStatus").textContent = "Inaita " + other.name + "...";
   makePC(); await getMedia();
-  const callRef=db.collection("calls").doc();
-  currentCallId=callRef.id;
-  pc.onicecandidate=e=>{
+  const callRef = db.collection("calls").doc();
+  currentCallId = callRef.id;
+  pc.onicecandidate = e=>{
     if(e.candidate) callRef.collection("callerCandidates").add(e.candidate.toJSON());
   };
-  const offer=await pc.createOffer();
+  const offer = await pc.createOffer();
   await pc.setLocalDescription(offer);
   await callRef.set({
-    callerId:me.uid,calleeId:other.uid,callerName:myName,
-    status:"ringing",offer:{type:offer.type,sdp:offer.sdp},
+    callerId:me.uid, calleeId:other.uid, callerName:myName,
+    status:"ringing", offer:{type:offer.type, sdp:offer.sdp},
     createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
-  unsubCall=callRef.onSnapshot(async d=>{
-    const data=d.data(); if(!data) return;
+  unsubCall = callRef.onSnapshot(async d=>{
+    const data = d.data(); if(!data) return;
     if(data.answer && !pc.currentRemoteDescription){
       await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
     }
-    if(data.status==="ended"||data.status==="rejected") endLocal();
+    if(data.status==="ended" || data.status==="rejected") endLocal();
   });
-  unsubCand=callRef.collection("calleeCandidates").onSnapshot(s=>{
+  unsubCand = callRef.collection("calleeCandidates").onSnapshot(s=>{
     s.docChanges().forEach(c=>{
       if(c.type==="added") pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
     });
@@ -225,14 +281,15 @@ async function startCall(){
 
 function listenIncoming(){
   if(unsubIncoming) unsubIncoming();
-  unsubIncoming=db.collection("calls").where("calleeId","==",me.uid)
+  unsubIncoming = db.collection("calls").where("calleeId","==",me.uid)
   .onSnapshot(snap=>{
     snap.docChanges().forEach(c=>{
-      const data=c.doc.data();
-      if(data.status==="ringing" && !incomingCall){
-        incomingCall={id:c.doc.id,...data};
-        other={uid:data.callerId,name:data.callerName};
-        $("incomingText").textContent="📹 "+data.callerName+" anakupigia video";
+      const data = c.doc.data();
+      const age = data.createdAt ? Date.now() - data.createdAt.toMillis() : 0;
+      if(data.status==="ringing" && !incomingCall && age < 60000){
+        incomingCall = {id:c.doc.id, ...data};
+        other = {uid:data.callerId, name:data.callerName};
+        $("incomingText").textContent = "📹 " + data.callerName + " anakupigia video";
         $("incoming").classList.remove("hidden");
       }
     });
@@ -240,32 +297,30 @@ function listenIncoming(){
 }
 async function acceptCall(){
   $("incoming").classList.add("hidden");
-  showCall(); $("callStatus").textContent="Inaunganisha...";
-  const callRef=db.collection("calls").doc(incomingCall.id);
-  currentCallId=incomingCall.id;
+  showCall(); $("callStatus").textContent = "Inaunganisha...";
+  const callRef = db.collection("calls").doc(incomingCall.id);
+  currentCallId = incomingCall.id;
   makePC(); await getMedia();
-  pc.onicecandidate=e=>{
+  pc.onicecandidate = e=>{
     if(e.candidate) callRef.collection("calleeCandidates").add(e.candidate.toJSON());
   };
   await pc.setRemoteDescription(new RTCSessionDescription(incomingCall.offer));
-  const answer=await pc.createAnswer();
+  const answer = await pc.createAnswer();
   await pc.setLocalDescription(answer);
-  await callRef.update({
-    answer:{type:answer.type,sdp:answer.sdp},status:"accepted"
-  });
-  unsubCand=callRef.collection("callerCandidates").onSnapshot(s=>{
+  await callRef.update({answer:{type:answer.type, sdp:answer.sdp}, status:"accepted"});
+  unsubCand = callRef.collection("callerCandidates").onSnapshot(s=>{
     s.docChanges().forEach(c=>{
       if(c.type==="added") pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
     });
   });
-  unsubCall=callRef.onSnapshot(d=>{
+  unsubCall = callRef.onSnapshot(d=>{
     if(d.data() && d.data().status==="ended") endLocal();
   });
-  incomingCall=null;
+  incomingCall = null;
 }
 async function rejectCall(){
   if(incomingCall) await db.collection("calls").doc(incomingCall.id).update({status:"rejected"});
-  incomingCall=null;
+  incomingCall = null;
   $("incoming").classList.add("hidden");
 }
 async function hangup(){
@@ -273,11 +328,11 @@ async function hangup(){
   endLocal();
 }
 function endLocal(){
-  if(pc) pc.close(); pc=null;
+  if(pc) pc.close(); pc = null;
   if(localStream) localStream.getTracks().forEach(t=>t.stop());
   if(unsubCall) unsubCall();
   if(unsubCand) unsubCand();
-  currentCallId=null;
+  currentCallId = null;
   $("callBox").classList.add("hidden");
 }
 </script>
