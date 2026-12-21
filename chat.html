@@ -10,7 +10,7 @@ header{background:#075e54;color:#fff;padding:14px;font-size:20px;font-weight:bol
 header a{color:#fff;text-decoration:none;font-size:15px;float:right}
 .box{max-width:520px;margin:20px auto;background:#fff;padding:18px;border-radius:12px}
 input{width:100%;box-sizing:border-box;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{padding:11px 16px;border:0;border-radius:8px;background:#25d366;color:#fff;font-weight:bold;cursor:pointer}
+button{padding:11px 16px;border:0;border-radius:8px;background:#25d366;color:#fff;font-weight:bold;cursor:pointer;margin:3px 0}
 button.gray{background:#777} button.red{background:#e53935}
 .user{display:flex;justify-content:space-between;align-items:center;padding:13px;border-bottom:1px solid #eee;cursor:pointer}
 #messages{height:55vh;overflow:auto;padding:12px}
@@ -40,6 +40,7 @@ button.gray{background:#777} button.red{background:#e53935}
 
 <div id="homeBox" class="box hidden">
 <h3 id="hello"></h3>
+<button id="notifBtn" onclick="washaNotifications()">🔔 Washa Notifications</button>
 <button class="gray" onclick="logout()">Toka</button>
 <p id="notice"></p>
 <h3>Watu waliopo</h3>
@@ -93,6 +94,8 @@ let me=null, myName="", myPhone="", other=null, chatId=null;
 let unsubUsers=null, unsubMsgs=null, unsubIncoming=null;
 let pc=null, localStream=null, currentCallId=null, incomingCall=null;
 let unsubCall=null, unsubCand=null;
+let ringTimer=null, audioCtx=null;
+let msgListeners={};
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -111,6 +114,75 @@ function normPhone(p){
   return d;
 }
 function esc(s){ const d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+
+/* ---------- NOTIFICATIONS ---------- */
+function updateNotifBtn(){
+  const b = $("notifBtn");
+  if(!("Notification" in window)){ b.textContent = "🔕 Browser hii haiungi mkono notifications"; b.disabled = true; return; }
+  if(Notification.permission === "granted"){ b.textContent = "🔔 Notifications zimewashwa ✅"; b.disabled = true; }
+  else if(Notification.permission === "denied"){ b.textContent = "🔕 Notifications zimezuiwa, ziruhusu kwenye settings za browser"; }
+  else { b.textContent = "🔔 Washa Notifications"; }
+}
+async function washaNotifications(){
+  if(!("Notification" in window)) return;
+  await Notification.requestPermission();
+  updateNotifBtn();
+  if(Notification.permission === "granted"){
+    new Notification("TinTon Chat", {body:"Notifications zimewashwa ✅ Utajulishwa ujumbe au simu ikiingia."});
+    beep(880, 0.15);
+  }
+}
+function beep(freq, secs){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.25, audioCtx.currentTime);
+    o.start(); o.stop(audioCtx.currentTime + secs);
+  }catch(e){}
+}
+function notify(title, body){
+  if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  beep(880, 0.15);
+  if("Notification" in window && Notification.permission === "granted" && document.hidden){
+    const n = new Notification(title, {body:body, icon:"logo.svg"});
+    n.onclick = ()=>{ window.focus(); n.close(); };
+  }
+}
+function startRinging(){
+  stopRinging();
+  const ring = ()=>{ beep(660,0.3); setTimeout(()=>beep(660,0.3),400);
+    if(navigator.vibrate) navigator.vibrate([400,200,400]); };
+  ring();
+  ringTimer = setInterval(ring, 1800);
+}
+function stopRinging(){ if(ringTimer){ clearInterval(ringTimer); ringTimer = null; } }
+
+function listenAllMessages(){
+  db.collection("chats").where("participants","array-contains",me.uid)
+  .onSnapshot(snap=>{
+    snap.forEach(chatDoc=>{
+      const cid = chatDoc.id;
+      if(msgListeners[cid]) return;
+      let first = true;
+      msgListeners[cid] = chatDoc.ref.collection("messages")
+        .orderBy("createdAt","desc").limit(1)
+        .onSnapshot(s=>{
+          if(first){ first = false; return; }
+          s.docChanges().forEach(c=>{
+            if(c.type !== "added") return;
+            const m = c.doc.data();
+            if(m.senderId === me.uid) return;
+            if(cid === chatId && !document.hidden) return;
+            const age = m.createdAt ? Date.now() - m.createdAt.toMillis() : 0;
+            if(age > 60000) return;
+            notify("💬 Ujumbe mpya TinTon Chat", m.text);
+          });
+        });
+    });
+  });
+}
+/* ---------- MWISHO WA NOTIFICATIONS ---------- */
 
 async function endelea(){
   const phone = normPhone($("phone").value);
@@ -162,7 +234,8 @@ auth.onAuthStateChanged(async user=>{
   $("authBox").classList.add("hidden");
   $("homeBox").classList.remove("hidden");
   $("hello").textContent = "Karibu, " + myName;
-  listenUsers(); listenIncoming();
+  updateNotifBtn();
+  listenUsers(); listenIncoming(); listenAllMessages();
   if(targetPhone) openChatByPhone(targetPhone, targetName);
 });
 
@@ -291,11 +364,19 @@ function listenIncoming(){
         other = {uid:data.callerId, name:data.callerName};
         $("incomingText").textContent = "📹 " + data.callerName + " anakupigia video";
         $("incoming").classList.remove("hidden");
+        notify("📹 Simu ya video TinTon", data.callerName + " anakupigia");
+        startRinging();
+      }
+      if(incomingCall && c.doc.id === incomingCall.id && data.status !== "ringing"){
+        incomingCall = null;
+        $("incoming").classList.add("hidden");
+        stopRinging();
       }
     });
   });
 }
 async function acceptCall(){
+  stopRinging();
   $("incoming").classList.add("hidden");
   showCall(); $("callStatus").textContent = "Inaunganisha...";
   const callRef = db.collection("calls").doc(incomingCall.id);
@@ -319,6 +400,7 @@ async function acceptCall(){
   incomingCall = null;
 }
 async function rejectCall(){
+  stopRinging();
   if(incomingCall) await db.collection("calls").doc(incomingCall.id).update({status:"rejected"});
   incomingCall = null;
   $("incoming").classList.add("hidden");
@@ -328,6 +410,7 @@ async function hangup(){
   endLocal();
 }
 function endLocal(){
+  stopRinging();
   if(pc) pc.close(); pc = null;
   if(localStream) localStream.getTracks().forEach(t=>t.stop());
   if(unsubCall) unsubCall();
