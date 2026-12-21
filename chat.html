@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinTon Chat</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#ece5dd}
+header{background:#075e54;color:#fff;padding:14px;font-size:20px;font-weight:bold}
+.box{max-width:520px;margin:20px auto;background:#fff;padding:18px;border-radius:12px}
+input{width:100%;box-sizing:border-box;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{padding:11px 16px;border:0;border-radius:8px;background:#25d366;color:#fff;font-weight:bold;cursor:pointer}
+button.gray{background:#777} button.red{background:#e53935}
+.user{display:flex;justify-content:space-between;align-items:center;padding:13px;border-bottom:1px solid #eee;cursor:pointer}
+#messages{height:55vh;overflow:auto;padding:12px}
+.msg{max-width:75%;padding:9px 12px;margin:6px;border-radius:10px;background:#fff;clear:both}
+.me{background:#dcf8c6;float:right}.them{float:left}
+.row{display:flex;gap:8px;padding:10px;background:#f0f0f0}.row input{margin:0}
+.hidden{display:none}
+#callBox{position:fixed;inset:0;background:#000;color:#fff;z-index:99;text-align:center}
+#remoteVideo{width:100%;height:78vh;object-fit:cover;background:#222}
+#localVideo{position:absolute;right:12px;top:12px;width:110px;border-radius:10px;border:2px solid #fff}
+</style>
+</head>
+<body>
+<header>TinTon Chat</header>
+
+<div id="authBox" class="box">
+<h2>Ingia / Jisajili</h2>
+<input id="name" placeholder="Jina lako (kwa kujisajili)">
+<input id="phone" placeholder="Namba ya simu mfano 0712345678" inputmode="tel">
+<input id="password" type="password" placeholder="Password">
+<button onclick="register()">Jisajili</button>
+<button class="gray" onclick="login()">Ingia</button>
+<p id="authMsg"></p>
+</div>
+
+<div id="homeBox" class="box hidden">
+<h3 id="hello"></h3>
+<button class="gray" onclick="logout()">Toka</button>
+<h3>Watu waliopo</h3>
+<div id="users"></div>
+</div>
+
+<div id="chatBox" class="box hidden">
+<button class="gray" onclick="backHome()">← Rudi</button>
+<h3 id="chatTitle"></h3>
+<button onclick="startCall()">📹 Piga Video</button>
+<div id="messages"></div>
+<div class="row">
+<input id="msgInput" placeholder="Andika ujumbe">
+<button onclick="sendMsg()">Tuma</button>
+</div>
+</div>
+
+<div id="incoming" class="box hidden">
+<h3 id="incomingText"></h3>
+<button onclick="acceptCall()">✅ Jibu</button>
+<button class="red" onclick="rejectCall()">❌ Kataa</button>
+</div>
+
+<div id="callBox" class="hidden">
+<video id="remoteVideo" autoplay playsinline></video>
+<video id="localVideo" autoplay playsinline muted></video>
+<p id="callStatus">Inaunganisha...</p>
+<button class="red" onclick="hangup()">📞 Kata Simu</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBGbaxQDmo_2eKlVt1rXssRcSwZgJs-qr4",
+  authDomain: "tinton-market.firebaseapp.com",
+  databaseURL: "https://tinton-market-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "tinton-market",
+  storageBucket: "tinton-market.firebasestorage.app",
+  messagingSenderId: "172090648564",
+  appId: "1:172090648564:web:6218ad139ba3526f7dfba1",
+  measurementId: "G-H6D9EEXCLX"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let me=null, myName="", other=null, chatId=null;
+let unsubUsers=null, unsubMsgs=null, unsubIncoming=null;
+let pc=null, localStream=null, currentCallId=null, incomingCall=null;
+let unsubCall=null, unsubCand=null;
+
+const $ = id => document.getElementById(id);
+function emailFromPhone(){
+  let p=$("phone").value.replace(/\D/g,"");
+  if(p.startsWith("255")) p="0"+p.slice(3);
+  return p+"@tinton.app";
+}
+async function register(){
+  try{
+    const cred=await auth.createUserWithEmailAndPassword(emailFromPhone(),$("password").value);
+    await db.collection("users").doc(cred.user.uid).set({
+      name:$("name").value||"Mtumiaji",
+      phone:$("phone").value,
+      online:true,
+      lastSeen:firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }catch(e){ $("authMsg").textContent=e.message; }
+}
+async function login(){
+  try{ await auth.signInWithEmailAndPassword(emailFromPhone(),$("password").value); }
+  catch(e){ $("authMsg").textContent="Namba au password si sahihi"; }
+}
+async function logout(){
+  if(me) await db.collection("users").doc(me.uid).update({online:false});
+  auth.signOut(); location.reload();
+}
+
+auth.onAuthStateChanged(async user=>{
+  if(!user) return;
+  me=user;
+  const doc=await db.collection("users").doc(me.uid).get();
+  if(doc.exists){ myName=doc.data().name; }
+  await db.collection("users").doc(me.uid).set({online:true},{merge:true});
+  $("authBox").classList.add("hidden");
+  $("homeBox").classList.remove("hidden");
+  $("hello").textContent="Karibu, "+myName;
+  listenUsers(); listenIncoming();
+});
+
+function listenUsers(){
+  if(unsubUsers) unsubUsers();
+  unsubUsers=db.collection("users").onSnapshot(snap=>{
+    $("users").innerHTML="";
+    snap.forEach(d=>{
+      if(d.id===me.uid) return;
+      const u=d.data();
+      const div=document.createElement("div");
+      div.className="user";
+      div.innerHTML="<span><b>"+u.name+"</b><br>"+(u.phone||"")+"</span><span>"+(u.online?"🟢":"⚪")+"</span>";
+      div.onclick=()=>openChat(d.id,u);
+      $("users").appendChild(div);
+    });
+  });
+}
+
+async function openChat(uid,u){
+  other={uid:uid,name:u.name};
+  chatId=[me.uid,uid].sort().join("_");
+  await db.collection("chats").doc(chatId).set({
+    participants:[me.uid,uid],
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+  $("homeBox").classList.add("hidden");
+  $("chatBox").classList.remove("hidden");
+  $("chatTitle").textContent=u.name;
+  if(unsubMsgs) unsubMsgs();
+  unsubMsgs=db.collection("chats").doc(chatId).collection("messages")
+    .orderBy("createdAt").onSnapshot(snap=>{
+      $("messages").innerHTML="";
+      snap.forEach(d=>{
+        const m=d.data();
+        const div=document.createElement("div");
+        div.className="msg "+(m.senderId===me.uid?"me":"them");
+        div.textContent=m.text;
+        $("messages").appendChild(div);
+      });
+      $("messages").scrollTop=$("messages").scrollHeight;
+    });
+}
+function backHome(){
+  $("chatBox").classList.add("hidden");
+  $("homeBox").classList.remove("hidden");
+}
+async function sendMsg(){
+  const text=$("msgInput").value.trim();
+  if(!text||!chatId) return;
+  $("msgInput").value="";
+  await db.collection("chats").doc(chatId).collection("messages").add({
+    text:text,senderId:me.uid,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+}
+
+function makePC(){
+  pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  pc.ontrack=e=>{ $("remoteVideo").srcObject=e.streams[0]; $("callStatus").textContent="Mnaongea"; };
+  return pc;
+}
+async function getMedia(){
+  localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+  $("localVideo").srcObject=localStream;
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+}
+function showCall(){ $("callBox").classList.remove("hidden"); }
+
+async function startCall(){
+  if(!other) return;
+  showCall(); $("callStatus").textContent="Inaita "+other.name+"...";
+  makePC(); await getMedia();
+  const callRef=db.collection("calls").doc();
+  currentCallId=callRef.id;
+  pc.onicecandidate=e=>{
+    if(e.candidate) callRef.collection("callerCandidates").add(e.candidate.toJSON());
+  };
+  const offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await callRef.set({
+    callerId:me.uid,calleeId:other.uid,callerName:myName,
+    status:"ringing",offer:{type:offer.type,sdp:offer.sdp},
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  unsubCall=callRef.onSnapshot(async d=>{
+    const data=d.data(); if(!data) return;
+    if(data.answer && !pc.currentRemoteDescription){
+      await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+    }
+    if(data.status==="ended"||data.status==="rejected") endLocal();
+  });
+  unsubCand=callRef.collection("calleeCandidates").onSnapshot(s=>{
+    s.docChanges().forEach(c=>{
+      if(c.type==="added") pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
+    });
+  });
+}
+
+function listenIncoming(){
+  if(unsubIncoming) unsubIncoming();
+  unsubIncoming=db.collection("calls").where("calleeId","==",me.uid)
+  .onSnapshot(snap=>{
+    snap.docChanges().forEach(c=>{
+      const data=c.doc.data();
+      if(data.status==="ringing" && !incomingCall){
+        incomingCall={id:c.doc.id,...data};
+        other={uid:data.callerId,name:data.callerName};
+        $("incomingText").textContent="📹 "+data.callerName+" anakupigia video";
+        $("incoming").classList.remove("hidden");
+      }
+    });
+  });
+}
+async function acceptCall(){
+  $("incoming").classList.add("hidden");
+  showCall(); $("callStatus").textContent="Inaunganisha...";
+  const callRef=db.collection("calls").doc(incomingCall.id);
+  currentCallId=incomingCall.id;
+  makePC(); await getMedia();
+  pc.onicecandidate=e=>{
+    if(e.candidate) callRef.collection("calleeCandidates").add(e.candidate.toJSON());
+  };
+  await pc.setRemoteDescription(new RTCSessionDescription(incomingCall.offer));
+  const answer=await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  await callRef.update({
+    answer:{type:answer.type,sdp:answer.sdp},status:"accepted"
+  });
+  unsubCand=callRef.collection("callerCandidates").onSnapshot(s=>{
+    s.docChanges().forEach(c=>{
+      if(c.type==="added") pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
+    });
+  });
+  unsubCall=callRef.onSnapshot(d=>{
+    if(d.data() && d.data().status==="ended") endLocal();
+  });
+  incomingCall=null;
+}
+async function rejectCall(){
+  if(incomingCall) await db.collection("calls").doc(incomingCall.id).update({status:"rejected"});
+  incomingCall=null;
+  $("incoming").classList.add("hidden");
+}
+async function hangup(){
+  if(currentCallId) await db.collection("calls").doc(currentCallId).update({status:"ended"});
+  endLocal();
+}
+function endLocal(){
+  if(pc) pc.close(); pc=null;
+  if(localStream) localStream.getTracks().forEach(t=>t.stop());
+  if(unsubCall) unsubCall();
+  if(unsubCand) unsubCand();
+  currentCallId=null;
+  $("callBox").classList.add("hidden");
+}
+</script>
+</body>
+</html>
