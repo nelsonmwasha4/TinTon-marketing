@@ -1,4 +1,4 @@
-let products=[
+let demoProducts=[
  {name:"Simu Tecno Spark",type:"Simu",price:285000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"📱",photo:""},
  {name:"Viatu vya Kukimbia",type:"Mavazi",price:65000,region:"Arusha",area:"Sanawari",phone:"07XX XXX XXX",emoji:"👟",photo:""},
  {name:"Headphones Bluetooth",type:"Simu",price:45000,region:"Mwanza",area:"Nyamagana",phone:"07XX XXX XXX",emoji:"🎧",photo:""},
@@ -6,6 +6,7 @@ let products=[
  {name:"Asali Halisi 1L",type:"Chakula",price:18000,region:"Manyara",area:"Babati",phone:"07XX XXX XXX",emoji:"🍯",photo:""},
  {name:"Taa ya Sola",type:"Nyumbani",price:32000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"💡",photo:""}
 ];
+let products=[...demoProducts];
 let cart=[],orders=[],tokens=0,activeCat="Zote",lang="sw",uploadedPhoto="",videoStream=null;
 const MIN_WITHDRAW=11000;
 let notifs=["🎉 Karibu TinTon Market! Kituo cha Kimandolu kimefunguliwa.","🪙 Nunua leo upate cashback ya token."];
@@ -121,23 +122,48 @@ function previewPhoto(input){
  let file=input.files[0];if(!file)return;
  let reader=new FileReader();
  reader.onload=e=>{
-   uploadedPhoto=e.target.result;
-   document.getElementById('preview').innerHTML=`<img src="${uploadedPhoto}"><p class="small">✅ Picha imepakiwa</p>`;
+   let img=new Image();
+   img.onload=()=>{
+     let canvas=document.createElement('canvas');
+     let scale=Math.min(1,700/img.width);
+     canvas.width=img.width*scale;
+     canvas.height=img.height*scale;
+     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+     uploadedPhoto=canvas.toDataURL('image/jpeg',0.72);
+     document.getElementById('preview').innerHTML=`<img src="${uploadedPhoto}"><p class="small">✅ Picha imepakiwa</p>`;
+   };
+   img.src=e.target.result;
  };
  reader.readAsDataURL(file);
 }
-function postProduct(){
+async function postProduct(){
  let name=pName.value.trim(),type=pType.value.trim(),price=+pPrice.value,
-     region=pRegion.value.trim(),area=pArea.value.trim(),phone=pPhone.value.trim();
+     region=pRegion.value.trim(),area=pArea.value.trim(),phone=pPhone.value.trim(),
+     desc=pDesc.value.trim();
  if(!uploadedPhoto){toast("🖼️ Pakia picha kutoka Gallery au Camera kwanza");return}
  if(!name||!type||!price||!region||!area||!phone){toast("⚠️ Jaza sehemu zote: jina, aina, bei, mkoa, sehemu na namba ya simu");return}
  if(normPhone(phone).length!==10){toast("⚠️ Andika namba halisi ya simu, mfano 0712345678. Ndiyo itakayotumika kwenye Chat");return}
- products.unshift({name,type,price,region,area,phone:normPhone(phone),emoji:"🛍️",photo:uploadedPhoto});
- activeCat="Zote";renderChips();renderProducts();
- uploadedPhoto="";
- document.getElementById('preview').innerHTML='<div style="font-size:52px">🖼️</div><p class="small">Bado hujachagua picha</p>';
- [pName,pType,pPrice,pRegion,pArea,pPhone,pDesc].forEach(el=>el.value="");
- toast("🎉 Bidhaa yako imechapishwa sokoni!");go('market');
+ toast("⏳ Inapakia bidhaa mtandaoni...");
+ try{
+   if(!auth.currentUser)await auth.signInAnonymously();
+   await db.collection('products').add({
+     name,type,price,region,area,desc,
+     phone:normPhone(phone),
+     emoji:"🛍️",
+     photo:uploadedPhoto,
+     sellerId:auth.currentUser.uid,
+     createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   uploadedPhoto="";
+   document.getElementById('preview').innerHTML='<div style="font-size:52px">🖼️</div><p class="small">Bado hujachagua picha</p>';
+   [pName,pType,pPrice,pRegion,pArea,pPhone,pDesc].forEach(el=>el.value="");
+   activeCat="Zote";
+   toast("🎉 Bidhaa yako imechapishwa sokoni kwa watu wote!");
+   go('market');
+ }catch(err){
+   console.error(err);
+   toast("⚠️ Imeshindwa kupakia. Angalia intaneti kisha jaribu tena");
+ }
 }
 
 function requestDriver(){
@@ -298,3 +324,17 @@ function saveAccount(){
 function toggleLang(){lang=lang==="sw"?"en":"sw";toast(lang==="sw"?"🌐 Lugha: Kiswahili":"🌐 Language: English")}
 
 renderChips();renderProducts();renderArticles();renderDraftPages();renderNotifs();updateWallet();
+
+auth.signInAnonymously().then(()=>{
+ db.collection('products').orderBy('createdAt','desc').onSnapshot(snap=>{
+   let online=snap.docs.map(d=>({id:d.id,...d.data()}));
+   products=[...online,...demoProducts];
+   renderChips();renderProducts();
+ },err=>{
+   console.error(err);
+   toast("⚠️ Imeshindwa kusoma bidhaa mtandaoni");
+ });
+}).catch(err=>{
+ console.error(err);
+ toast("⚠️ Imeshindwa kuunganisha Firebase");
+});
