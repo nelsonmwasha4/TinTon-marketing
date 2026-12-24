@@ -186,13 +186,21 @@
 <section id="account" class="screen">
   <h2>👤 Akaunti Yangu</h2>
   <div class="card" style="text-align:center">
-    <div class="product-img">👤</div>
-    <h3 id="accName">Nelson Mwasha</h3>
-    <p class="small">Arusha, Tanzania</p>
+    <img id="accPhoto" src="logo.svg" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;cursor:pointer" onclick="document.getElementById('accPhotoInput').click()">
+    <p class="small">📷 Gusa picha kupakia kutoka Gallery</p>
+    <input type="file" id="accPhotoInput" accept="image/*" hidden onchange="pickAccountPhoto(this)">
+    <h3 id="accName">Jina lako</h3>
+    <p class="small" id="accPlace">Mkoa, Nchi</p>
   </div>
-  <input id="nameInput" placeholder="Badili jina lako">
-  <input id="phoneInput" placeholder="Namba ya simu">
-  <button class="btn" onclick="saveAccount()">💾 Hifadhi</button>
+  <input id="nameInput" placeholder="👤 Jina lako">
+  <input id="countryInput" placeholder="🌍 Nchi yako. Mfano: Tanzania">
+  <input id="regionInput" placeholder="📍 Mkoa wako. Mfano: Arusha">
+  <input id="phoneInput" type="tel" placeholder="📞 Namba ya simu (si lazima)">
+  <label class="small" style="display:block;margin:10px 2px">
+    <input type="checkbox" id="traderCheck" style="width:auto"> 🏪 Mimi ni mfanyabiashara, namba yangu ionekane kwenye bidhaa zangu
+  </label>
+  <button class="btn" onclick="saveAccount()">💾 Hifadhi Akaunti</button>
+  <p class="small">Ukijaza hapa, profile yako ya TinTon Chat inajazwa yenyewe. Namba yako ya simu haiendi TinTon Chat.</p>
 </section>
 
 <section id="settings" class="screen">
