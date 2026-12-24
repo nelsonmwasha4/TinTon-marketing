@@ -7,11 +7,11 @@ let demoProducts=[
  {name:"Taa ya Sola",type:"Nyumbani",price:32000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"💡",photo:""}
 ];
 let products=[...demoProducts];
-let cart=[],orders=[],tokens=0,activeCat="Zote",lang="sw",uploadedPhoto="",videoStream=null;
+let cart=[],orders=[],tokens=0,activeCat="Zote",lang="sw",uploadedPhoto="",videoStream=null,accountPhoto="";
 const MIN_WITHDRAW=11000;
 let notifs=["🎉 Karibu TinTon Market! Kituo cha Kimandolu kimefunguliwa.","🪙 Nunua leo upate cashback ya token."];
 
-let books=[
+let demoBooks=[
  {title:"Jinsi ya Kuuza kwenye TinTon",author:"TinTon Market",category:"Biashara",pages:[
    "Karibu kwenye TinTon Market.\n\nKuuza bidhaa yako ni rahisi. Kwanza piga picha nzuri ya bidhaa yako ukiwa na mwanga wa kutosha.",
    "Andika jina la bidhaa, aina yake, bei, mkoa ilipo, sehemu ndani ya mkoa, na namba yako ya simu.\n\nTaarifa sahihi humsaidia mteja kukuamini.",
@@ -26,6 +26,7 @@ let books=[
    "Kila mzigo una lebo na namba ya agizo.\n\nMhudumu wa kituo ana kitambulisho rasmi cha TinTon Market.",
    "Usimpe mtu pesa nje ya kituo.\n\nMalipo yote yafanyike kituoni baada ya kukagua bidhaa."]}
 ];
+let books=[...demoBooks];
 let currentBook=null,currentPage=0,draftPages=[];
 
 function money(n){return "TSh "+Math.round(n).toLocaleString()}
@@ -220,24 +221,33 @@ function renderDraftPages(){
   :'<p class="small">Bado hujaongeza ukurasa.</p>';
 }
 function removeDraftPage(i){draftPages.splice(i,1);renderDraftPages()}
-function publishBook(){
+async function publishBook(){
  if(bookPassword.value!==ownerPassword()){toast("🔐 Password si sahihi. Sehemu hii ni ya mmiliki tu");return}
  let title=bookTitle.value.trim();
  if(!title){toast("⚠️ Andika jina la kitabu");return}
  if(bookPage.value.trim()){draftPages.push(bookPage.value.trim());bookPage.value=""}
  if(!draftPages.length){toast("⚠️ Ongeza angalau ukurasa mmoja");return}
- books.unshift({
-   title:title,
-   author:bookAuthor.value.trim()||"TinTon Market",
-   category:bookCategory.value.trim()||"Kitabu",
-   pages:[...draftPages]
- });
- draftPages=[];renderDraftPages();renderArticles();
- notifs.unshift("📚 Kitabu kipya kimechapishwa Library: "+title);
- renderNotifs();
- [bookPassword,bookTitle,bookAuthor,bookCategory].forEach(el=>el.value="");
- toast("🎉 Kitabu kimechapishwa kwenye Library!");
- go('library');
+ toast("⏳ Inachapisha kitabu mtandaoni...");
+ try{
+   if(!auth.currentUser)await auth.signInAnonymously();
+   await db.collection('books').add({
+     title:title,
+     author:bookAuthor.value.trim()||"TinTon Market",
+     category:bookCategory.value.trim()||"Kitabu",
+     pages:[...draftPages],
+     ownerId:auth.currentUser.uid,
+     createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   draftPages=[];renderDraftPages();
+   notifs.unshift("📚 Kitabu kipya kimechapishwa Library: "+title);
+   renderNotifs();
+   [bookPassword,bookTitle,bookAuthor,bookCategory].forEach(el=>el.value="");
+   toast("🎉 Kitabu kimechapishwa Library kwa watu wote!");
+   go('library');
+ }catch(err){
+   console.error(err);
+   toast("⚠️ Imeshindwa kuchapisha. Angalia intaneti kisha jaribu tena");
+ }
 }
 function changeOwnerPassword(){
  if(oldPassword.value!==ownerPassword()){toast("🔐 Password ya sasa si sahihi");return}
@@ -317,15 +327,73 @@ function withdraw(){
  renderNotifs();
  toast("🎉 "+money(amount)+" inaingia kwenye "+network+" yako: "+phone);
 }
-function saveAccount(){
- if(nameInput.value.trim())document.getElementById('accName').textContent=nameInput.value.trim();
- toast("💾 Akaunti imehifadhiwa");
+
+function pickAccountPhoto(input){
+ let file=input.files[0];if(!file)return;
+ let reader=new FileReader();
+ reader.onload=e=>{
+   let img=new Image();
+   img.onload=()=>{
+     let canvas=document.createElement('canvas'),size=400;
+     canvas.width=size;canvas.height=size;
+     let side=Math.min(img.width,img.height);
+     canvas.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+     accountPhoto=canvas.toDataURL('image/jpeg',0.85);
+     document.getElementById('accPhoto').src=accountPhoto;
+   };
+   img.src=e.target.result;
+ };
+ reader.readAsDataURL(file);
+}
+function showAccount(p){
+ if(p.photo){accountPhoto=p.photo;document.getElementById('accPhoto').src=p.photo}
+ if(p.name){document.getElementById('accName').textContent=p.name;nameInput.value=p.name}
+ if(p.country)countryInput.value=p.country;
+ if(p.region)regionInput.value=p.region;
+ if(p.phone)phoneInput.value=p.phone;
+ traderCheck.checked=!!p.isTrader;
+ document.getElementById('accPlace').textContent=
+   (p.region||"Mkoa")+", "+(p.country||"Nchi")+(p.isTrader?" | 🏪 Mfanyabiashara":"");
+}
+async function saveAccount(){
+ let name=nameInput.value.trim(),country=countryInput.value.trim(),
+     region=regionInput.value.trim(),phone=phoneInput.value.trim();
+ if(!name||!country||!region){toast("⚠️ Jaza jina, nchi na mkoa wako");return}
+ if(phone&&normPhone(phone).length!==10){toast("⚠️ Namba ya simu si sahihi, mfano 0712345678");return}
+ if(traderCheck.checked&&!phone){toast("🏪 Mfanyabiashara lazima aweke namba ya simu");return}
+ toast("⏳ Inahifadhi akaunti...");
+ try{
+   if(!auth.currentUser)await auth.signInAnonymously();
+   let uid=auth.currentUser.uid;
+   let profile={name,country,region,photo:accountPhoto,
+     phone:phone?normPhone(phone):"",isTrader:traderCheck.checked,
+     updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+   await db.collection('users').doc(uid).set(profile);
+   await db.collection('chatProfiles').doc(uid).set({
+     name,country,region,photo:accountPhoto,
+     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   showAccount(profile);
+   toast("🎉 Akaunti imehifadhiwa na TinTon Chat imejazwa yenyewe!");
+ }catch(err){
+   console.error(err);
+   toast("⚠️ Imeshindwa kuhifadhi. Angalia intaneti kisha jaribu tena");
+ }
+}
+async function loadAccount(){
+ try{
+   let doc=await db.collection('users').doc(auth.currentUser.uid).get();
+   if(doc.exists){showAccount(doc.data());return}
+   let chat=await db.collection('chatProfiles').doc(auth.currentUser.uid).get();
+   if(chat.exists)showAccount(chat.data());
+ }catch(err){console.error(err)}
 }
 function toggleLang(){lang=lang==="sw"?"en":"sw";toast(lang==="sw"?"🌐 Lugha: Kiswahili":"🌐 Language: English")}
 
 renderChips();renderProducts();renderArticles();renderDraftPages();renderNotifs();updateWallet();
 
 auth.signInAnonymously().then(()=>{
+ loadAccount();
  db.collection('products').orderBy('createdAt','desc').onSnapshot(snap=>{
    let online=snap.docs.map(d=>({id:d.id,...d.data()}));
    products=[...online,...demoProducts];
@@ -333,6 +401,14 @@ auth.signInAnonymously().then(()=>{
  },err=>{
    console.error(err);
    toast("⚠️ Imeshindwa kusoma bidhaa mtandaoni");
+ });
+ db.collection('books').orderBy('createdAt','desc').onSnapshot(snap=>{
+   let online=snap.docs.map(d=>({id:d.id,...d.data()}));
+   books=[...online,...demoBooks];
+   renderArticles();
+ },err=>{
+   console.error(err);
+   toast("⚠️ Imeshindwa kusoma vitabu mtandaoni");
  });
 }).catch(err=>{
  console.error(err);
