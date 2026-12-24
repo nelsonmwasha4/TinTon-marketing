@@ -40,6 +40,11 @@ input:focus{border-color:#ff2e88}
 .chatBar button{width:52px;height:52px;border:none;border-radius:50%;background:#fff;color:#ff2e88;font-size:21px;cursor:pointer;flex-shrink:0}
 .small{color:#777;font-size:13px}
 .hidden{display:none}
+.adSlot{display:none;background:linear-gradient(135deg,#fff3cd,#ffe3f1);border-bottom:2px dashed #ff2e88;text-align:center;padding:14px 16px;position:relative}
+.adSlot b{color:#c2186b;font-size:17px}
+.adSlot p{margin:4px 0;color:#666;font-size:13px}
+.adTimer{position:absolute;top:8px;right:12px;background:#ff2e88;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:bold}
+.adLabel{position:absolute;top:8px;left:12px;color:#999;font-size:11px}
 </style>
 </head>
 <body>
@@ -50,6 +55,11 @@ input:focus{border-color:#ff2e88}
   <img id="myPhotoTop" src="logo.svg" alt="">
   <div><b>TinTon Chat</b><small id="myInfoTop">Public Friends</small></div>
 </header>
+<div class="adSlot" id="adMain">
+  <span class="adLabel">TANGAZO</span><span class="adTimer"></span>
+  <b>📢 Nafasi ya Tangazo</b>
+  <p>Tangazo lako linaweza kuonekana hapa. Wasiliana na TinTon.</p>
+</div>
 
 <div class="wrap">
 
@@ -86,6 +96,11 @@ input:focus{border-color:#ff2e88}
     <img id="chatPhoto" src="logo.svg" alt="">
     <div><b id="chatName"></b><small id="chatPlace"></small></div>
   </header>
+  <div class="adSlot" id="adChat">
+    <span class="adLabel">TANGAZO</span><span class="adTimer"></span>
+    <b>📢 Nafasi ya Tangazo</b>
+    <p>Tangazo lako linaweza kuonekana hapa. Wasiliana na TinTon.</p>
+  </div>
   <div id="messages"></div>
   <div class="chatBar">
     <input id="chatInput" placeholder="💗 Andika ujumbe..." onkeydown="if(event.key==='Enter')sendMsg()">
@@ -103,6 +118,21 @@ const people=[
  {name:"Rehema",country:"Kenya",region:"Nairobi",photo:"https://i.pravatar.cc/150?img=49",online:true}
 ];
 let selected=null,myPhotoData="";
+
+function showAds(){
+  const inChat=document.getElementById("chatScreen").style.display==="flex";
+  const slot=document.getElementById(inChat?"adChat":"adMain");
+  const timer=slot.querySelector(".adTimer");
+  let left=15;
+  slot.style.display="block";
+  timer.textContent=left;
+  const tick=setInterval(()=>{
+    left--; timer.textContent=left;
+    if(left<=0){clearInterval(tick);slot.style.display="none";}
+  },1000);
+}
+setTimeout(showAds,10000);
+setInterval(showAds,180000);
 
 function loadProfile(){
   const p=JSON.parse(localStorage.getItem("tintonChatProfile")||"null");
