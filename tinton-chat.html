@@ -14,10 +14,9 @@ header small{display:block;opacity:.9}
 .back{background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:999px;padding:9px 14px;font-weight:bold;cursor:pointer}
 .wrap{max-width:560px;margin:auto;padding:16px}
 .card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(255,46,136,.14);margin-bottom:16px}
-input,select{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radius:14px;font-size:16px;outline:none}
-input:focus,select:focus{border-color:#ff2e88}
+input{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radius:14px;font-size:16px;outline:none}
+input:focus{border-color:#ff2e88}
 .btn{width:100%;padding:15px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
-.btn2{background:#fff;color:#ff2e88;border:2px solid #ff2e88}
 .photoPick{text-align:center;cursor:pointer}
 .photoPick img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#ffe3f1}
 .tabs{display:flex;gap:10px;margin-bottom:14px}
@@ -31,9 +30,6 @@ input:focus,select:focus{border-color:#ff2e88}
 .person p{margin:3px 0;color:#666;font-size:14px}
 .dot{width:13px;height:13px;border-radius:50%;background:#22c55e;margin-left:auto;flex-shrink:0}
 .listBox{box-shadow:0 4px 18px rgba(255,46,136,.12);border-radius:18px;overflow:hidden}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;align-items:center;justify-content:center;padding:20px}
-.modalBox{background:#fff;border-radius:22px;padding:24px;max-width:380px;width:100%;text-align:center}
-.modalBox img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88}
 #chatScreen{display:none;flex-direction:column;height:100dvh}
 #messages{flex:1;overflow-y:auto;padding:16px;background:linear-gradient(180deg,#fff5fa,#f3e8ff)}
 .msg{max-width:78%;padding:12px 15px;border-radius:20px;margin:8px 0;line-height:1.4}
@@ -78,7 +74,7 @@ input:focus,select:focus{border-color:#ff2e88}
     </div>
     <input placeholder="🔍 Tafuta rafiki kwa jina au mkoa..." oninput="renderPeople(this.value)">
     <div class="listBox" id="peopleList"></div>
-    <p class="small" style="text-align:center">Gusa jina la mtu kuomba ruhusa ya kuchati naye.</p>
+    <p class="small" style="text-align:center">Gusa jina la mtu kuanza kuchati naye moja kwa moja.</p>
   </div>
 
 </div>
@@ -94,17 +90,6 @@ input:focus,select:focus{border-color:#ff2e88}
   <div class="chatBar">
     <input id="chatInput" placeholder="💗 Andika ujumbe..." onkeydown="if(event.key==='Enter')sendMsg()">
     <button onclick="sendMsg()">➤</button>
-  </div>
-</div>
-
-<div class="modal" id="askModal">
-  <div class="modalBox">
-    <img id="askPhoto" src="logo.svg" alt="">
-    <h3 id="askName"></h3>
-    <p class="small" id="askPlace"></p>
-    <p>Unataka kuomba ruhusa ya kuchati na mtu huyu?</p>
-    <button class="btn" onclick="requestChat()">💗 Omba Ruhusa</button>
-    <button class="btn btn2" onclick="closeModal()">Ghairi</button>
   </div>
 </div>
 
@@ -135,7 +120,20 @@ function loadProfile(){
 function pickPhoto(input){
   const file=input.files[0]; if(!file)return;
   const reader=new FileReader();
-  reader.onload=e=>{myPhotoData=e.target.result;document.getElementById("photoPreview").src=myPhotoData;};
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement("canvas");
+      const size=400;
+      canvas.width=size; canvas.height=size;
+      const ctx=canvas.getContext("2d");
+      const side=Math.min(img.width,img.height);
+      ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+      myPhotoData=canvas.toDataURL("image/jpeg",0.85);
+      document.getElementById("photoPreview").src=myPhotoData;
+    };
+    img.src=e.target.result;
+  };
   reader.readAsDataURL(file);
 }
 function saveProfile(){
@@ -160,27 +158,15 @@ function renderPeople(q){
   q=(q||"").toLowerCase();
   document.getElementById("peopleList").innerHTML=people
    .filter(p=>(p.name+" "+p.region+" "+p.country).toLowerCase().includes(q))
-   .map(p=>`<div class="person" onclick="askPerson('${p.name}')">
+   .map(p=>`<div class="person" onclick="openChat('${p.name}')">
       <img src="${p.photo}" alt="">
       <div><b>${p.name}</b><p>📍 ${p.region}, ${p.country}</p>
       <p>${p.online?"🟢 Yupo mtandaoni":"⚪ Hayupo mtandaoni"}</p></div>
       ${p.online?'<span class="dot"></span>':""}
     </div>`).join("");
 }
-function askPerson(name){
+function openChat(name){
   selected=people.find(p=>p.name===name);
-  document.getElementById("askPhoto").src=selected.photo;
-  document.getElementById("askName").textContent=selected.name;
-  document.getElementById("askPlace").textContent="📍 "+selected.region+", "+selected.country;
-  document.getElementById("askModal").style.display="flex";
-}
-function closeModal(){document.getElementById("askModal").style.display="none";}
-function requestChat(){
-  closeModal();
-  alert("Ombi limetumwa kwa "+selected.name+" 💗");
-  setTimeout(()=>{alert(selected.name+" amekubali kuchati nawe ✅");openChat();},1200);
-}
-function openChat(){
   document.getElementById("mainScreen").style.display="none";
   document.getElementById("chatScreen").style.display="flex";
   document.getElementById("chatPhoto").src=selected.photo;
