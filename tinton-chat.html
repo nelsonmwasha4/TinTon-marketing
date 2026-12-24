@@ -5,89 +5,206 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TinTon Chat</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
-body{background:linear-gradient(160deg,#2b0a3d,#4a0e4e);color:#fff;min-height:100vh;padding-bottom:30px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;position:sticky;top:0;background:rgba(43,10,61,.95);z-index:10}
-.logo{font-size:22px;font-weight:bold}
-.logo span{color:#ff2e88}
-.market{background:#00a651;color:#fff;text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:bold;font-size:14px}
-.coins{display:flex;gap:10px;padding:6px 16px 14px}
-.coin{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:12px;text-align:center;font-weight:bold}
-.coin small{display:block;font-weight:normal;opacity:.8;margin-top:3px}
-.tabs{display:flex;gap:10px;padding:0 16px 14px}
-.tab{flex:1;padding:13px;border:none;border-radius:999px;font-size:16px;font-weight:bold;background:rgba(255,255,255,.15);color:#fff}
-.tab.active{background:linear-gradient(135deg,#ff2e88,#7b2ff7)}
-.search{margin:0 16px 16px}
-.search input{width:100%;padding:14px 18px;border:none;border-radius:999px;font-size:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 16px}
-.card{background:rgba(255,255,255,.1);border-radius:20px;padding:18px 12px;text-align:center}
-.avatar{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;background:linear-gradient(135deg,#ff2e88,#7b2ff7);position:relative}
-.online{position:absolute;right:4px;bottom:4px;width:18px;height:18px;background:#00e676;border:3px solid #2b0a3d;border-radius:50%}
-.name{font-size:18px;font-weight:bold}
-.place{opacity:.85;margin:5px 0 12px;font-size:14px}
-.btns{display:flex;gap:8px}
-.btns button{flex:1;padding:11px 4px;border:none;border-radius:999px;font-weight:bold;color:#fff;background:#ff2e88}
-.btns button:last-child{background:#7b2ff7}
-.private{display:none;text-align:center;padding:50px 30px}
-.private h2{margin-bottom:12px}
-.private p{opacity:.85;line-height:1.6}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#fff5fa;color:#222}
+header{background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;padding:16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff}
+header b{font-size:20px}
+header small{display:block;opacity:.9}
+.back{background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:999px;padding:9px 14px;font-weight:bold;cursor:pointer}
+.wrap{max-width:560px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(255,46,136,.14);margin-bottom:16px}
+input,select{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radius:14px;font-size:16px;outline:none}
+input:focus,select:focus{border-color:#ff2e88}
+.btn{width:100%;padding:15px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
+.btn2{background:#fff;color:#ff2e88;border:2px solid #ff2e88}
+.photoPick{text-align:center;cursor:pointer}
+.photoPick img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#ffe3f1}
+.tabs{display:flex;gap:10px;margin-bottom:14px}
+.tabs button{flex:1;padding:13px;border:none;border-radius:999px;font-weight:bold;background:#ffe3f1;color:#c2186b;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff}
+.person{display:flex;align-items:center;gap:14px;background:#fff;padding:14px 16px;border-bottom:1px solid #ffe3f1;cursor:pointer}
+.person:first-child{border-radius:18px 18px 0 0}
+.person:last-child{border-radius:0 0 18px 18px;border-bottom:none}
+.person img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #ffb3d4}
+.person b{font-size:17px}
+.person p{margin:3px 0;color:#666;font-size:14px}
+.dot{width:13px;height:13px;border-radius:50%;background:#22c55e;margin-left:auto;flex-shrink:0}
+.listBox{box-shadow:0 4px 18px rgba(255,46,136,.12);border-radius:18px;overflow:hidden}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;align-items:center;justify-content:center;padding:20px}
+.modalBox{background:#fff;border-radius:22px;padding:24px;max-width:380px;width:100%;text-align:center}
+.modalBox img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88}
+#chatScreen{display:none;flex-direction:column;height:100dvh}
+#messages{flex:1;overflow-y:auto;padding:16px;background:linear-gradient(180deg,#fff5fa,#f3e8ff)}
+.msg{max-width:78%;padding:12px 15px;border-radius:20px;margin:8px 0;line-height:1.4}
+.them{background:#fff;border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.me{background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.chatBar{display:flex;gap:9px;align-items:center;padding:12px;background:linear-gradient(135deg,#ff2e88,#7b2ff7)}
+.chatBar input{flex:1;margin:0;border:none;border-radius:999px;padding:14px 17px}
+.chatBar button{width:52px;height:52px;border:none;border-radius:50%;background:#fff;color:#ff2e88;font-size:21px;cursor:pointer;flex-shrink:0}
+.small{color:#777;font-size:13px}
+.hidden{display:none}
 </style>
 </head>
 <body>
 
-<div class="top">
-  <div class="logo">TinTon <span>Chat</span> 💗</div>
-  <a class="market" href="index.html">🛒 TinTon Market</a>
+<div id="mainScreen">
+<header>
+  <button class="back" onclick="location.href='index.html'">⬅ Market</button>
+  <img id="myPhotoTop" src="logo.svg" alt="">
+  <div><b>TinTon Chat</b><small id="myInfoTop">Public Friends</small></div>
+</header>
+
+<div class="wrap">
+
+  <div id="profileForm" class="card hidden">
+    <h2 style="margin-top:0">💗 Tengeneza Profile Yako</h2>
+    <p class="small">Jaza taarifa zako ili marafiki wakuone. Namba yako ya simu haitaonekana kwa mtu yeyote.</p>
+    <div class="photoPick" onclick="document.getElementById('photoInput').click()">
+      <img id="photoPreview" src="logo.svg" alt="">
+      <p><b>📷 Gusa hapa kupakia picha kutoka Gallery</b></p>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" hidden onchange="pickPhoto(this)">
+    <input id="myName" placeholder="👤 Jina lako">
+    <input id="myCountry" placeholder="🌍 Nchi yako. Mfano: Tanzania">
+    <input id="myRegion" placeholder="📍 Mkoa wako. Mfano: Kilimanjaro">
+    <button class="btn" onclick="saveProfile()">💾 Hifadhi Profile</button>
+  </div>
+
+  <div id="friendsArea" class="hidden">
+    <div class="tabs">
+      <button class="on">🌍 Public Friends</button>
+      <button onclick="editProfile()">👤 Profile Yangu</button>
+    </div>
+    <input placeholder="🔍 Tafuta rafiki kwa jina au mkoa..." oninput="renderPeople(this.value)">
+    <div class="listBox" id="peopleList"></div>
+    <p class="small" style="text-align:center">Gusa jina la mtu kuomba ruhusa ya kuchati naye.</p>
+  </div>
+
+</div>
 </div>
 
-<div class="coins">
-  <div class="coin">🟢 Coin 0<small>Coin za Kijani</small></div>
-  <div class="coin">🟡 Coin 0<small>Coin za Gold</small></div>
+<div id="chatScreen">
+  <header>
+    <button class="back" onclick="closeChat()">⬅ Rudi</button>
+    <img id="chatPhoto" src="logo.svg" alt="">
+    <div><b id="chatName"></b><small id="chatPlace"></small></div>
+  </header>
+  <div id="messages"></div>
+  <div class="chatBar">
+    <input id="chatInput" placeholder="💗 Andika ujumbe..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button onclick="sendMsg()">➤</button>
+  </div>
 </div>
 
-<div class="tabs">
-  <button class="tab active" id="localBtn" onclick="showTab('local')">📍 Local Chat</button>
-  <button class="tab" id="privateBtn" onclick="showTab('private')">💗 Private Chat</button>
-</div>
-
-<div id="local">
-  <div class="search"><input type="text" placeholder="🔍 Tafuta jina au mkoa..."></div>
-  <div class="grid" id="people"></div>
-</div>
-
-<div class="private" id="private">
-  <h2>💗 Private Chat</h2>
-  <p>Hapa ni kwa wapendanao tayari.<br>Ukishapata mchumba wako Local Chat, mtaingia hapa wawili tu na mtatoweka Local Chat.</p>
+<div class="modal" id="askModal">
+  <div class="modalBox">
+    <img id="askPhoto" src="logo.svg" alt="">
+    <h3 id="askName"></h3>
+    <p class="small" id="askPlace"></p>
+    <p>Unataka kuomba ruhusa ya kuchati na mtu huyu?</p>
+    <button class="btn" onclick="requestChat()">💗 Omba Ruhusa</button>
+    <button class="btn btn2" onclick="closeModal()">Ghairi</button>
+  </div>
 </div>
 
 <script>
-const people = [
-  {name:"Neema", age:24, place:"Moshi • 2 km", emoji:"👩🏾"},
-  {name:"Amina", age:22, place:"Moshi • 4 km", emoji:"👩🏽"},
-  {name:"Grace", age:26, place:"Arusha • 8 km", emoji:"👩🏿"},
-  {name:"Zawadi", age:23, place:"Moshi • 5 km", emoji:"👧🏾"},
-  {name:"Rehema", age:25, place:"Kilimanjaro • 6 km", emoji:"👩🏾"},
-  {name:"Winnie", age:21, place:"Moshi • 3 km", emoji:"👧🏽"}
+const people=[
+ {name:"Neema",country:"Tanzania",region:"Kilimanjaro, Moshi",photo:"https://i.pravatar.cc/150?img=47",online:true},
+ {name:"Amina",country:"Tanzania",region:"Arusha",photo:"https://i.pravatar.cc/150?img=45",online:true},
+ {name:"Baraka",country:"Tanzania",region:"Kilimanjaro, Moshi",photo:"https://i.pravatar.cc/150?img=12",online:true},
+ {name:"Zawadi",country:"Tanzania",region:"Dar es Salaam",photo:"https://i.pravatar.cc/150?img=44",online:false},
+ {name:"Juma",country:"Tanzania",region:"Mwanza",photo:"https://i.pravatar.cc/150?img=13",online:true},
+ {name:"Rehema",country:"Kenya",region:"Nairobi",photo:"https://i.pravatar.cc/150?img=49",online:true}
 ];
+let selected=null,myPhotoData="";
 
-document.getElementById("people").innerHTML = people.map(p => `
-  <div class="card">
-    <div class="avatar">${p.emoji}<div class="online"></div></div>
-    <div class="name">${p.name}, ${p.age} ✔️</div>
-    <div class="place">📍 ${p.place}<br>🟢 Online sasa</div>
-    <div class="btns">
-      <button onclick="alert('Chat na ${p.name} inakuja awamu inayofuata')">💬 Chat</button>
-      <button onclick="alert('Video call na ${p.name}: sekunde 15 za bure, kisha Coin 1 kwa dakika')">📹 Video</button>
-    </div>
-  </div>
-`).join("");
-
-function showTab(tab){
-  document.getElementById("local").style.display = tab==="local" ? "block" : "none";
-  document.getElementById("private").style.display = tab==="private" ? "block" : "none";
-  document.getElementById("localBtn").classList.toggle("active", tab==="local");
-  document.getElementById("privateBtn").classList.toggle("active", tab==="private");
+function loadProfile(){
+  const p=JSON.parse(localStorage.getItem("tintonChatProfile")||"null");
+  if(p){
+    document.getElementById("profileForm").classList.add("hidden");
+    document.getElementById("friendsArea").classList.remove("hidden");
+    document.getElementById("myPhotoTop").src=p.photo||"logo.svg";
+    document.getElementById("myInfoTop").textContent=p.name+" • "+p.region+", "+p.country;
+    renderPeople("");
+  }else{
+    document.getElementById("profileForm").classList.remove("hidden");
+    document.getElementById("friendsArea").classList.add("hidden");
+  }
 }
+function pickPhoto(input){
+  const file=input.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{myPhotoData=e.target.result;document.getElementById("photoPreview").src=myPhotoData;};
+  reader.readAsDataURL(file);
+}
+function saveProfile(){
+  const name=document.getElementById("myName").value.trim();
+  const country=document.getElementById("myCountry").value.trim();
+  const region=document.getElementById("myRegion").value.trim();
+  if(!name||!country||!region){alert("Tafadhali jaza jina, nchi na mkoa wako.");return;}
+  const old=JSON.parse(localStorage.getItem("tintonChatProfile")||"{}");
+  localStorage.setItem("tintonChatProfile",JSON.stringify({name,country,region,photo:myPhotoData||old.photo||""}));
+  loadProfile();
+}
+function editProfile(){
+  const p=JSON.parse(localStorage.getItem("tintonChatProfile")||"{}");
+  document.getElementById("myName").value=p.name||"";
+  document.getElementById("myCountry").value=p.country||"";
+  document.getElementById("myRegion").value=p.region||"";
+  if(p.photo)document.getElementById("photoPreview").src=p.photo;
+  document.getElementById("friendsArea").classList.add("hidden");
+  document.getElementById("profileForm").classList.remove("hidden");
+}
+function renderPeople(q){
+  q=(q||"").toLowerCase();
+  document.getElementById("peopleList").innerHTML=people
+   .filter(p=>(p.name+" "+p.region+" "+p.country).toLowerCase().includes(q))
+   .map(p=>`<div class="person" onclick="askPerson('${p.name}')">
+      <img src="${p.photo}" alt="">
+      <div><b>${p.name}</b><p>📍 ${p.region}, ${p.country}</p>
+      <p>${p.online?"🟢 Yupo mtandaoni":"⚪ Hayupo mtandaoni"}</p></div>
+      ${p.online?'<span class="dot"></span>':""}
+    </div>`).join("");
+}
+function askPerson(name){
+  selected=people.find(p=>p.name===name);
+  document.getElementById("askPhoto").src=selected.photo;
+  document.getElementById("askName").textContent=selected.name;
+  document.getElementById("askPlace").textContent="📍 "+selected.region+", "+selected.country;
+  document.getElementById("askModal").style.display="flex";
+}
+function closeModal(){document.getElementById("askModal").style.display="none";}
+function requestChat(){
+  closeModal();
+  alert("Ombi limetumwa kwa "+selected.name+" 💗");
+  setTimeout(()=>{alert(selected.name+" amekubali kuchati nawe ✅");openChat();},1200);
+}
+function openChat(){
+  document.getElementById("mainScreen").style.display="none";
+  document.getElementById("chatScreen").style.display="flex";
+  document.getElementById("chatPhoto").src=selected.photo;
+  document.getElementById("chatName").textContent=selected.name;
+  document.getElementById("chatPlace").textContent="📍 "+selected.region+", "+selected.country;
+  document.getElementById("messages").innerHTML=
+   `<div class="msg them">Habari 👋 Mimi ni ${selected.name} kutoka ${selected.region}. Karibu TinTon Chat 💗</div>`;
+}
+function closeChat(){
+  document.getElementById("chatScreen").style.display="none";
+  document.getElementById("mainScreen").style.display="block";
+}
+function sendMsg(){
+  const input=document.getElementById("chatInput");
+  const text=input.value.trim(); if(!text)return;
+  document.getElementById("messages").innerHTML+=`<div class="msg me">${text}</div>`;
+  input.value="";
+  const box=document.getElementById("messages"); box.scrollTop=box.scrollHeight;
+  setTimeout(()=>{
+    box.innerHTML+=`<div class="msg them">Asante kwa ujumbe wako 😊 Tuendelee kuzungumza.</div>`;
+    box.scrollTop=box.scrollHeight;
+  },1000);
+}
+loadProfile();
 </script>
 </body>
 </html>
