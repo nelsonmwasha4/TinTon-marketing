@@ -32,7 +32,7 @@ input:focus{border-color:#ff2e88}
 .listBox{box-shadow:0 4px 18px rgba(255,46,136,.12);border-radius:18px;overflow:hidden}
 #chatScreen{display:none;flex-direction:column;height:100dvh}
 #messages{flex:1;overflow-y:auto;padding:16px;background:linear-gradient(180deg,#fff5fa,#f3e8ff)}
-.msg{max-width:78%;padding:12px 15px;border-radius:20px;margin:8px 0;line-height:1.4}
+.msg{max-width:78%;padding:12px 15px;border-radius:20px;margin:8px 0;line-height:1.4;word-wrap:break-word}
 .them{background:#fff;border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
 .me{background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
 .chatBar{display:flex;gap:9px;align-items:center;padding:12px;background:linear-gradient(135deg,#ff2e88,#7b2ff7)}
@@ -53,7 +53,7 @@ input:focus{border-color:#ff2e88}
 <header>
   <button class="back" onclick="location.href='index.html'">⬅ Market</button>
   <img id="myPhotoTop" src="logo.svg" alt="">
-  <div><b>TinTon Chat</b><small id="myInfoTop">Public Friends</small></div>
+  <div><b>TinTon Chat</b><small id="myInfoTop">Inaunganisha...</small></div>
 </header>
 <div class="adSlot" id="adMain">
   <span class="adLabel">TANGAZO</span><span class="adTimer"></span>
@@ -62,7 +62,6 @@ input:focus{border-color:#ff2e88}
 </div>
 
 <div class="wrap">
-
   <div id="profileForm" class="card hidden">
     <h2 style="margin-top:0">💗 Tengeneza Profile Yako</h2>
     <p class="small">Jaza taarifa zako ili marafiki wakuone. Namba yako ya simu haitaonekana kwa mtu yeyote.</p>
@@ -82,11 +81,10 @@ input:focus{border-color:#ff2e88}
       <button class="on">🌍 Public Friends</button>
       <button onclick="editProfile()">👤 Profile Yangu</button>
     </div>
-    <input placeholder="🔍 Tafuta rafiki kwa jina au mkoa..." oninput="renderPeople(this.value)">
+    <input id="searchBox" placeholder="🔍 Tafuta rafiki kwa jina au mkoa..." oninput="renderPeople()">
     <div class="listBox" id="peopleList"></div>
-    <p class="small" style="text-align:center">Gusa jina la mtu kuanza kuchati naye moja kwa moja.</p>
+    <p class="small" style="text-align:center" id="peopleNote">Inapakia marafiki...</p>
   </div>
-
 </div>
 </div>
 
@@ -108,57 +106,71 @@ input:focus{border-color:#ff2e88}
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const people=[
- {name:"Neema",country:"Tanzania",region:"Kilimanjaro, Moshi",photo:"https://i.pravatar.cc/150?img=47",online:true},
- {name:"Amina",country:"Tanzania",region:"Arusha",photo:"https://i.pravatar.cc/150?img=45",online:true},
- {name:"Baraka",country:"Tanzania",region:"Kilimanjaro, Moshi",photo:"https://i.pravatar.cc/150?img=12",online:true},
- {name:"Zawadi",country:"Tanzania",region:"Dar es Salaam",photo:"https://i.pravatar.cc/150?img=44",online:false},
- {name:"Juma",country:"Tanzania",region:"Mwanza",photo:"https://i.pravatar.cc/150?img=13",online:true},
- {name:"Rehema",country:"Kenya",region:"Nairobi",photo:"https://i.pravatar.cc/150?img=49",online:true}
-];
-let selected=null,myPhotoData="";
+firebase.initializeApp({
+  apiKey:"AIzaSyBGbaxQDmo_2eKlVt1rXssRcSwZgJs-qr4",
+  authDomain:"tinton-market.firebaseapp.com",
+  projectId:"tinton-market",
+  storageBucket:"tinton-market.firebasestorage.app",
+  messagingSenderId:"172090648564",
+  appId:"1:172090648564:web:6218ad139ba3526f7dfba1"
+});
+const db=firebase.firestore(),auth=firebase.auth();
+let myUid="",myProfile=null,people=[],selected=null,chatId="",unsubMsgs=null,myPhotoData="";
+
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 function showAds(){
   const inChat=document.getElementById("chatScreen").style.display==="flex";
   const slot=document.getElementById(inChat?"adChat":"adMain");
   const timer=slot.querySelector(".adTimer");
-  let left=15;
-  slot.style.display="block";
-  timer.textContent=left;
-  const tick=setInterval(()=>{
-    left--; timer.textContent=left;
-    if(left<=0){clearInterval(tick);slot.style.display="none";}
-  },1000);
+  let left=15; slot.style.display="block"; timer.textContent=left;
+  const tick=setInterval(()=>{left--;timer.textContent=left;
+    if(left<=0){clearInterval(tick);slot.style.display="none";}},1000);
 }
 setTimeout(showAds,10000);
 setInterval(showAds,180000);
 
-function loadProfile(){
-  const p=JSON.parse(localStorage.getItem("tintonChatProfile")||"null");
-  if(p){
-    document.getElementById("profileForm").classList.add("hidden");
-    document.getElementById("friendsArea").classList.remove("hidden");
-    document.getElementById("myPhotoTop").src=p.photo||"logo.svg";
-    document.getElementById("myInfoTop").textContent=p.name+" • "+p.region+", "+p.country;
-    renderPeople("");
-  }else{
+auth.onAuthStateChanged(async user=>{
+  if(!user){auth.signInAnonymously();return;}
+  myUid=user.uid;
+  const doc=await db.collection("chatProfiles").doc(myUid).get();
+  if(doc.exists){myProfile=doc.data();showFriends();}
+  else{
+    document.getElementById("myInfoTop").textContent="Public Friends";
     document.getElementById("profileForm").classList.remove("hidden");
-    document.getElementById("friendsArea").classList.add("hidden");
   }
+  listenPeople();
+});
+
+function listenPeople(){
+  db.collection("chatProfiles").onSnapshot(snap=>{
+    people=[];
+    snap.forEach(d=>{if(d.id!==myUid)people.push({uid:d.id,...d.data()});});
+    renderPeople();
+  },err=>{document.getElementById("peopleNote").textContent="Hitilafu: "+err.message;});
 }
+
+function showFriends(){
+  document.getElementById("profileForm").classList.add("hidden");
+  document.getElementById("friendsArea").classList.remove("hidden");
+  document.getElementById("myPhotoTop").src=myProfile.photo||"logo.svg";
+  document.getElementById("myInfoTop").textContent=myProfile.name+" • "+myProfile.region+", "+myProfile.country;
+}
+
 function pickPhoto(input){
   const file=input.files[0]; if(!file)return;
   const reader=new FileReader();
   reader.onload=e=>{
     const img=new Image();
     img.onload=()=>{
-      const canvas=document.createElement("canvas");
-      const size=400;
-      canvas.width=size; canvas.height=size;
-      const ctx=canvas.getContext("2d");
+      const canvas=document.createElement("canvas"),size=400;
+      canvas.width=size;canvas.height=size;
       const side=Math.min(img.width,img.height);
-      ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+      canvas.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
       myPhotoData=canvas.toDataURL("image/jpeg",0.85);
       document.getElementById("photoPreview").src=myPhotoData;
     };
@@ -166,61 +178,90 @@ function pickPhoto(input){
   };
   reader.readAsDataURL(file);
 }
-function saveProfile(){
+
+async function saveProfile(){
   const name=document.getElementById("myName").value.trim();
   const country=document.getElementById("myCountry").value.trim();
   const region=document.getElementById("myRegion").value.trim();
   if(!name||!country||!region){alert("Tafadhali jaza jina, nchi na mkoa wako.");return;}
-  const old=JSON.parse(localStorage.getItem("tintonChatProfile")||"{}");
-  localStorage.setItem("tintonChatProfile",JSON.stringify({name,country,region,photo:myPhotoData||old.photo||""}));
-  loadProfile();
+  myProfile={name,country,region,
+    photo:myPhotoData||(myProfile&&myProfile.photo)||"",
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  try{
+    await db.collection("chatProfiles").doc(myUid).set(myProfile);
+    showFriends();
+  }catch(err){alert("Imeshindikana kuhifadhi: "+err.message);}
 }
+
 function editProfile(){
-  const p=JSON.parse(localStorage.getItem("tintonChatProfile")||"{}");
-  document.getElementById("myName").value=p.name||"";
-  document.getElementById("myCountry").value=p.country||"";
-  document.getElementById("myRegion").value=p.region||"";
-  if(p.photo)document.getElementById("photoPreview").src=p.photo;
+  if(myProfile){
+    document.getElementById("myName").value=myProfile.name||"";
+    document.getElementById("myCountry").value=myProfile.country||"";
+    document.getElementById("myRegion").value=myProfile.region||"";
+    if(myProfile.photo)document.getElementById("photoPreview").src=myProfile.photo;
+  }
   document.getElementById("friendsArea").classList.add("hidden");
   document.getElementById("profileForm").classList.remove("hidden");
 }
-function renderPeople(q){
-  q=(q||"").toLowerCase();
-  document.getElementById("peopleList").innerHTML=people
-   .filter(p=>(p.name+" "+p.region+" "+p.country).toLowerCase().includes(q))
-   .map(p=>`<div class="person" onclick="openChat('${p.name}')">
-      <img src="${p.photo}" alt="">
-      <div><b>${p.name}</b><p>📍 ${p.region}, ${p.country}</p>
-      <p>${p.online?"🟢 Yupo mtandaoni":"⚪ Hayupo mtandaoni"}</p></div>
-      ${p.online?'<span class="dot"></span>':""}
+
+function renderPeople(){
+  const q=(document.getElementById("searchBox").value||"").toLowerCase();
+  const list=people.filter(p=>(p.name+" "+p.region+" "+p.country).toLowerCase().includes(q));
+  document.getElementById("peopleList").innerHTML=list.map(p=>
+   `<div class="person" onclick="openChat('${p.uid}')">
+      <img src="${p.photo||"logo.svg"}" alt="">
+      <div><b>${esc(p.name)}</b><p>📍 ${esc(p.region)}, ${esc(p.country)}</p></div>
+      <span class="dot"></span>
     </div>`).join("");
+  document.getElementById("peopleNote").textContent=
+    list.length? "Gusa jina la mtu kuanza kuchati naye moja kwa moja."
+               : "Bado hakuna marafiki waliojisajili. Mtumie mtu link ya TinTon ajisajili, ataonekana hapa.";
 }
-function openChat(name){
-  selected=people.find(p=>p.name===name);
+
+async function openChat(uid){
+  selected=people.find(p=>p.uid===uid); if(!selected)return;
+  chatId=[myUid,uid].sort().join("_");
   document.getElementById("mainScreen").style.display="none";
   document.getElementById("chatScreen").style.display="flex";
-  document.getElementById("chatPhoto").src=selected.photo;
+  document.getElementById("chatPhoto").src=selected.photo||"logo.svg";
   document.getElementById("chatName").textContent=selected.name;
   document.getElementById("chatPlace").textContent="📍 "+selected.region+", "+selected.country;
-  document.getElementById("messages").innerHTML=
-   `<div class="msg them">Habari 👋 Mimi ni ${selected.name} kutoka ${selected.region}. Karibu TinTon Chat 💗</div>`;
+  document.getElementById("messages").innerHTML="";
+  await db.collection("chats").doc(chatId).set(
+    {participants:[myUid,uid],updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  if(unsubMsgs)unsubMsgs();
+  unsubMsgs=db.collection("chats").doc(chatId).collection("messages")
+    .orderBy("createdAt","asc").onSnapshot(snap=>{
+      const box=document.getElementById("messages");
+      box.innerHTML="";
+      snap.forEach(d=>{
+        const m=d.data();
+        box.innerHTML+=`<div class="msg ${m.senderId===myUid?"me":"them"}">${esc(m.text)}</div>`;
+      });
+      box.scrollTop=box.scrollHeight;
+    });
 }
+
 function closeChat(){
+  if(unsubMsgs)unsubMsgs();
   document.getElementById("chatScreen").style.display="none";
   document.getElementById("mainScreen").style.display="block";
 }
-function sendMsg(){
+
+async function sendMsg(){
   const input=document.getElementById("chatInput");
-  const text=input.value.trim(); if(!text)return;
-  document.getElementById("messages").innerHTML+=`<div class="msg me">${text}</div>`;
+  const text=input.value.trim(); if(!text||!chatId)return;
   input.value="";
-  const box=document.getElementById("messages"); box.scrollTop=box.scrollHeight;
-  setTimeout(()=>{
-    box.innerHTML+=`<div class="msg them">Asante kwa ujumbe wako 😊 Tuendelee kuzungumza.</div>`;
-    box.scrollTop=box.scrollHeight;
-  },1000);
+  const msgs=db.collection("chats").doc(chatId).collection("messages");
+  await msgs.add({text,senderId:myUid,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  const snap=await msgs.orderBy("createdAt","asc").get();
+  if(snap.size>=50){
+    const batch=db.batch();
+    snap.docs.slice(0,20).forEach(d=>batch.delete(d.ref));
+    await batch.commit();
+  }
 }
-loadProfile();
 </script>
 </body>
 </html>
