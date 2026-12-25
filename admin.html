@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TinTon Admin</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#fff5fa;color:#222}
+header{background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;padding:18px;text-align:center}
+.wrap{max-width:640px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(255,46,136,.14);margin-bottom:16px}
+input{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radius:14px;font-size:16px;outline:none}
+.btn{width:100%;padding:15px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
+.btn.smallBtn{width:auto;padding:9px 14px;font-size:13px;margin-top:0}
+.btn.redBtn{background:#e53935}
+.btn.greenBtn{background:#22c55e}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#fff;border-radius:16px;padding:16px 6px;text-align:center;box-shadow:0 4px 18px rgba(255,46,136,.12)}
+.stat b{display:block;font-size:26px;color:#7b2ff7}
+.stat span{font-size:12px;color:#777}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffe3f1}
+.item:last-child{border-bottom:none}
+.item img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #ffb3d4}
+.item div{flex:1;min-width:0}
+.item p{margin:3px 0;color:#666;font-size:13px;word-wrap:break-word}
+.small{color:#777;font-size:13px}
+.hidden{display:none}
+h3{color:#7b2ff7;margin:20px 0 10px}
+.stateText{text-align:center;font-size:18px;font-weight:bold}
+.priceRow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #ffe3f1}
+.priceRow:last-child{border-bottom:none}
+.priceRow label{flex:1;font-weight:bold}
+.priceRow input{width:110px;margin:0;text-align:center}
+</style>
+</head>
+<body>
+<header><h2 style="margin:0">👑 TinTon Admin</h2><p style="margin:4px 0 0;opacity:.9">Ukurasa wa mmiliki</p></header>
+
+<div class="wrap">
+  <div id="loginBox" class="card">
+    <h3 style="margin-top:0">🔐 Ingia Admin</h3>
+    <input id="adminPass" type="password" placeholder="Password ya admin">
+    <button class="btn" onclick="ingia()">Ingia</button>
+  </div>
+
+  <div id="adminArea" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0">🛒 TinTon Market</h3>
+      <p class="stateText" id="marketState">Inapakia...</p>
+      <button class="btn greenBtn" onclick="badiliMarket(true)">✅ Washa Market</button>
+      <button class="btn redBtn" onclick="badiliMarket(false)">⛔ Zima Market (Matengenezo)</button>
+      <p class="small" style="text-align:center">Ukiizima, mtu akibonyeza kitufe cha TinTon Market ataambiwa inafanyiwa matengenezo, hataingia.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">🪙 Malipo ya Coin</h3>
+      <p class="stateText" id="freeState">Inapakia...</p>
+      <button class="btn greenBtn" onclick="badiliFreeMode(true)">🎉 Simamisha Malipo: Kila Kitu Bure</button>
+      <button class="btn redBtn" onclick="badiliFreeMode(false)">🪙 Rudisha Malipo ya Coin</button>
+      <p class="small" style="text-align:center">Ukiwasha bure, gifts, voice, status na calls havikatwi coin yoyote.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">🏷️ Bei za Vitu (kwa coin)</h3>
+      <div class="priceRow"><label>🍎 Apple</label><input type="number" id="priceApple" min="0"></div>
+      <div class="priceRow"><label>🌹 Rose</label><input type="number" id="priceRose" min="0"></div>
+      <div class="priceRow"><label>🎁 Gift Box</label><input type="number" id="priceGiftBox" min="0"></div>
+      <div class="priceRow"><label>👑 Crown</label><input type="number" id="priceCrown" min="0"></div>
+      <div class="priceRow"><label>🚗 Gari</label><input type="number" id="priceCar" min="0"></div>
+      <div class="priceRow"><label>🏠 Nyumba</label><input type="number" id="priceHouse" min="0"></div>
+      <div class="priceRow"><label>🎤 Voice message</label><input type="number" id="priceVoice" min="0"></div>
+      <div class="priceRow"><label>⭕ Status moja</label><input type="number" id="priceStatus" min="0"></div>
+      <div class="priceRow"><label>📞 Audio call / dakika 4</label><input type="number" id="priceAudio" min="0"></div>
+      <div class="priceRow"><label>📹 Video call / dakika 4</label><input type="number" id="priceVideo" min="0"></div>
+      <button class="btn" onclick="hifadhiBei()">💾 Hifadhi Bei Mpya</button>
+      <p class="small" style="text-align:center">Bei mpya zitaanza kutumika mara moja kwa watumiaji wote.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="statUsers">0</b><span>Watumiaji</span></div>
+      <div class="stat"><b id="statGroups">0</b><span>Groups</span></div>
+      <div class="stat"><b id="statChannels">0</b><span>Channels</span></div>
+      <div class="stat"><b id="statReports">0</b><span>Reports</span></div>
+      <div class="stat"><b id="statFeedback">0</b><span>Feedback</span></div>
+      <div class="stat"><b id="statCoins">0</b><span>Coin zote</span></div>
+    </div>
+
+    <h3>👥 Watumiaji</h3>
+    <div class="card" id="usersBox">Inapakia...</div>
+
+    <h3>🚩 Reports</h3>
+    <div class="card" id="reportsBox">Inapakia...</div>
+
+    <h3>💬 Feedback</h3>
+    <div class="card" id="feedbackBox">Inapakia...</div>
+
+    <h3>👥 Groups na 📢 Channels</h3>
+    <div class="card" id="groupsBox">Inapakia...</div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const ADMIN_PASSWORD="tinton2026";
+firebase.initializeApp({
+  apiKey:"AIzaSyBGbaxQDmo_2eKlVt1rXssRcSwZgJs-qr4",
+  authDomain:"tinton-market.firebaseapp.com",
+  projectId:"tinton-market",
+  storageBucket:"tinton-market.firebasestorage.app",
+  messagingSenderId:"172090648564",
+  appId:"1:172090648564:web:6218ad139ba3526f7dfba1"
+});
+const db=firebase.firestore(),auth=firebase.auth();
+auth.onAuthStateChanged(u=>{if(!u)auth.signInAnonymously();});
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function tarehe(ms){return ms?new Date(ms).toLocaleString():"";}
+
+function ingia(){
+  if(document.getElementById("adminPass").value!==ADMIN_PASSWORD){
+    alert("Password si sahihi.");return;
+  }
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("adminArea").classList.remove("hidden");
+  pakiaYote();
+}
+async function badiliMarket(washa){
+  await db.collection("settings").doc("app").set({marketOpen:washa},{merge:true});
+  alert(washa?"✅ TinTon Market imewashwa. Watu wanaweza kuingia."
+            :"⛔ TinTon Market imezimwa. Watu hawawezi kuingia mpaka uwashe.");
+}
+async function badiliFreeMode(bure){
+  await db.collection("settings").doc("app").set({freeMode:bure},{merge:true});
+  alert(bure?"🎉 Malipo yamesimamishwa. Kila kitu ni bure sasa."
+            :"🪙 Malipo ya coin yamerudishwa.");
+}
+function namba(id){
+  const n=parseInt(document.getElementById(id).value);
+  return isNaN(n)||n<0?0:n;
+}
+async function hifadhiBei(){
+  await db.collection("settings").doc("app").set({prices:{
+    apple:namba("priceApple"),rose:namba("priceRose"),giftBox:namba("priceGiftBox"),
+    crown:namba("priceCrown"),car:namba("priceCar"),house:namba("priceHouse"),
+    voice:namba("priceVoice"),status:namba("priceStatus"),
+    audio:namba("priceAudio"),video:namba("priceVideo")
+  }},{merge:true});
+  alert("✅ Bei mpya zimehifadhiwa na zinaanza kutumika sasa.");
+}
+async function ongezaCoin(uid,name){
+  const kiasi=prompt("Ongeza coin ngapi kwa "+name+"? (Coin 1 = TZS 50)");
+  const n=parseInt(kiasi);
+  if(!n||n<=0)return;
+  await db.collection("chatProfiles").doc(uid).update({
+    greenCoins:firebase.firestore.FieldValue.increment(n)});
+  alert("✅ Coin "+n+" zimeongezwa kwa "+name+".");
+}
+async function futa(collection,id){
+  if(!confirm("Uifute hii?"))return;
+  await db.collection(collection).doc(id).delete();
+}
+function pakiaYote(){
+  db.collection("settings").doc("app").onSnapshot(doc=>{
+    const data=doc.exists?doc.data():{};
+    const open=data.marketOpen!==false;
+    document.getElementById("marketState").textContent=
+      open?"🟢 Market IMEWASHWA, watu wanaingia":"🔴 Market IMEZIMWA, watu hawaingii";
+    document.getElementById("freeState").textContent=
+      data.freeMode?"🎉 BURE: Coin hazikatwi":"🪙 Malipo yanakatwa kawaida";
+    const p=data.prices||{};
+    const weka=(id,val)=>{document.getElementById(id).value=val;};
+    weka("priceApple",p.apple??1); weka("priceRose",p.rose??2);
+    weka("priceGiftBox",p.giftBox??5); weka("priceCrown",p.crown??10);
+    weka("priceCar",p.car??50); weka("priceHouse",p.house??100);
+    weka("priceVoice",p.voice??2); weka("priceStatus",p.status??1);
+    weka("priceAudio",p.audio??2); weka("priceVideo",p.video??3);
+  });
+  db.collection("chatProfiles").onSnapshot(snap=>{
+    let jumlaCoin=0,html="";
+    snap.forEach(d=>{
+      const u=d.data(); jumlaCoin+=u.greenCoins||0;
+      html+=`<div class="item">
+        <img src="${u.photo||"logo.svg"}">
+        <div><b>${esc(u.name)}</b>
+        <p>📍 ${esc(u.region)}, ${esc(u.country)} • 🔑 ${esc(u.code||"-")}</p>
+        <p>★ Kijani ${u.greenCoins||0} • Gold ${u.goldCoins||0}</p></div>
+        <button class="btn smallBtn" onclick="ongezaCoin('${d.id}','${esc(u.name)}')">➕ Coin</button>
+      </div>`;
+    });
+    document.getElementById("statUsers").textContent=snap.size;
+    document.getElementById("statCoins").textContent=jumlaCoin.toLocaleString();
+    document.getElementById("usersBox").innerHTML=html||"Hakuna mtumiaji bado.";
+  });
+  db.collection("reports").orderBy("createdMs","desc").onSnapshot(snap=>{
+    document.getElementById("statReports").textContent=snap.size;
+    let html="";
+    snap.forEach(d=>{
+      const r=d.data();
+      html+=`<div class="item"><div>
+        <b>🚩 ${esc(r.reportedName)}</b>
+        <p>Ameripotiwa na ${esc(r.reporterName)}: ${esc(r.reason)}</p>
+        <p>${tarehe(r.createdMs)}</p></div>
+        <button class="btn smallBtn redBtn" onclick="futa('reports','${d.id}')">Futa</button>
+      </div>`;
+    });
+    document.getElementById("reportsBox").innerHTML=html||"Hakuna report. 🎉";
+  });
+  db.collection("feedback").orderBy("createdMs","desc").onSnapshot(snap=>{
+    document.getElementById("statFeedback").textContent=snap.size;
+    let html="";
+    snap.forEach(d=>{
+      const f=d.data();
+      html+=`<div class="item"><div>
+        <b>💬 ${esc(f.name)}</b><p>${esc(f.text)}</p><p>${tarehe(f.createdMs)}</p></div>
+        <button class="btn smallBtn redBtn" onclick="futa('feedback','${d.id}')">Futa</button>
+      </div>`;
+    });
+    document.getElementById("feedbackBox").innerHTML=html||"Hakuna feedback bado.";
+  });
+  let groupsHtml="",channelsHtml="";
+  const onyesha=()=>{
+    document.getElementById("groupsBox").innerHTML=(groupsHtml+channelsHtml)||"Hakuna group wala channel bado.";
+  };
+  db.collection("groups").onSnapshot(snap=>{
+    document.getElementById("statGroups").textContent=snap.size;
+    groupsHtml="";
+    snap.forEach(d=>{
+      const g=d.data();
+      groupsHtml+=`<div class="item"><div><b>👥 ${esc(g.name)}</b><p>Wanachama ${g.members.length}</p></div>
+        <button class="btn smallBtn redBtn" onclick="futa('groups','${d.id}')">Futa</button></div>`;
+    });
+    onyesha();
+  });
+  db.collection("channels").onSnapshot(snap=>{
+    document.getElementById("statChannels").textContent=snap.size;
+    channelsHtml="";
+    snap.forEach(d=>{
+      const c=d.data();
+      channelsHtml+=`<div class="item"><div><b>📢 ${esc(c.name)}</b><p>${esc(c.ownerName)} • Wafuasi ${(c.followers||[]).length}</p></div>
+        <button class="btn smallBtn redBtn" onclick="futa('channels','${d.id}')">Futa</button></div>`;
+    });
+    onyesha();
+  });
+}
+</script>
+</body>
+</html>
