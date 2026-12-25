@@ -20,7 +20,6 @@ input{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radiu
 input:focus{border-color:#ff2e88}
 .btn{width:100%;padding:15px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
 .btn.smallBtn{width:auto;padding:10px 16px;font-size:14px;margin-top:0}
-.btn.redBtn{background:#e53935}
 .photoPick{text-align:center;cursor:pointer}
 .photoPick img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#ffe3f1}
 .tabs{display:flex;gap:8px;margin-bottom:10px}
@@ -89,6 +88,7 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
 .codeBox{background:#fff5fa;border:2px dashed #ff2e88;border-radius:16px;padding:16px;text-align:center;margin:14px 0}
 .codeBox b{font-size:28px;letter-spacing:2px;color:#7b2ff7}
 .removeBtn{background:#ffe3f1;color:#c2186b;border:none;border-radius:999px;padding:9px 13px;font-weight:bold;cursor:pointer;flex-shrink:0}
+#freeBanner{display:none;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;text-align:center;font-weight:bold;padding:13px;border-radius:999px;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -97,7 +97,7 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
 <header>
   <img id="myPhotoTop" src="logo.svg" alt="">
   <div><b>TinTon Chat</b><small id="myInfoTop">Inaunganisha...</small></div>
-  <button class="marketBtn" onclick="location.href='market.html'">🛒 TinTon Market</button>
+  <button class="marketBtn" id="marketBtn" onclick="funguaMarket()">🛒 TinTon Market</button>
 </header>
 <div class="adSlot" id="adMain"><span class="adLabel">TANGAZO</span><span class="adTimer"></span><b>📢 Nafasi ya Tangazo</b><p>Tangazo lako linaweza kuonekana hapa. Wasiliana na TinTon.</p></div>
 
@@ -107,6 +107,7 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     <button id="tabPrivate" onclick="showTab('private')">🔒 Private</button>
     <button id="tabProfile" onclick="showTab('profile')">👤 Profile</button>
   </div>
+  <div id="freeBanner">🎉 Leo kila kitu ni BURE! Gifts, voice, status na calls.</div>
   <button class="btn" style="margin:0 0 14px;background:#fff;color:#7b2ff7;border:2px solid #ffd3e8" onclick="tumaFeedback()">💬 Feedback: Tuambie maoni yako</button>
 
   <div id="profileForm" class="card hidden">
@@ -127,7 +128,7 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
       <div class="coinBox"><div class="coin greenCoin">★</div>Coin za kijani<span class="coinAmount" id="greenCoins">0</span></div>
       <div class="coinBox"><div class="coin goldCoin">★</div>Gold<span class="coinAmount" id="goldCoins">0</span></div>
     </div>
-    <p class="small" style="text-align:center">Coin 1 = TZS 50<br>🎁 Gifts kuanzia coin 1 • 🎤 Voice coin 2 • ⭕ Status coin 1<br>📞 Audio coin 2 / dakika 4 • 📹 Video coin 3 / dakika 4</p>
+    <p class="small" id="priceInfo" style="text-align:center">Coin 1 = TZS 50</p>
     <input id="myName" placeholder="👤 Jina lako">
     <input id="myCountry" placeholder="🌍 Nchi yako. Mfano: Tanzania">
     <input id="myRegion" placeholder="📍 Mkoa wako. Mfano: Kilimanjaro">
@@ -144,8 +145,8 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     <h3 class="sec" style="margin-top:0">⭕ Status</h3>
     <div class="statusRow" id="statusRow"></div>
     <div class="rowBtns">
-      <button class="btn smallBtn" onclick="wekaStatusYaManeno()">✍️ Status ya maneno ★1</button>
-      <button class="btn smallBtn" onclick="document.getElementById('statusPhotoInput').click()">🖼️ Status ya picha ★1</button>
+      <button class="btn smallBtn" id="statusTextBtn" onclick="wekaStatusYaManeno()">✍️ Status ya maneno</button>
+      <button class="btn smallBtn" id="statusPhotoBtn" onclick="document.getElementById('statusPhotoInput').click()">🖼️ Status ya picha</button>
     </div>
     <input type="file" id="statusPhotoInput" accept="image/*" hidden onchange="wekaStatusYaPicha(this)">
 
@@ -186,8 +187,8 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     <img id="chatPhoto" src="logo.svg" alt="">
     <div style="flex:1;min-width:0"><b id="chatName"></b><small id="chatPlace"></small></div>
     <button class="callBtn" id="reportBtn" onclick="reportMtu()" title="Report">🚩</button>
-    <button class="callBtn" id="audioCallBtn" onclick="startCall(false)" title="Audio call coin 2">📞</button>
-    <button class="callBtn" id="videoCallBtn" onclick="startCall(true)" title="Video call coin 3">📹</button>
+    <button class="callBtn" id="audioCallBtn" onclick="startCall(false)" title="Audio call">📞</button>
+    <button class="callBtn" id="videoCallBtn" onclick="startCall(true)" title="Video call">📹</button>
   </header>
   <div class="adSlot" id="adChat"><span class="adLabel">TANGAZO</span><span class="adTimer"></span><b>📢 Nafasi ya Tangazo</b><p>Tangazo lako linaweza kuonekana hapa. Wasiliana na TinTon.</p></div>
   <div id="messages"></div>
@@ -195,19 +196,19 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
   <div id="giftBox">
     <p class="small" style="text-align:center;margin-top:0"><b>🎁 Chagua gift ya kumtumia</b></p>
     <div class="giftGrid">
-      <div class="giftItem" onclick="sendGift('🍎','Apple',1)"><span class="icon">🍎</span>Apple<br><span class="price">★ 1</span></div>
-      <div class="giftItem" onclick="sendGift('🌹','Rose',2)"><span class="icon">🌹</span>Rose<br><span class="price">★ 2</span></div>
-      <div class="giftItem" onclick="sendGift('🎁','Gift Box',5)"><span class="icon">🎁</span>Gift Box<br><span class="price">★ 5</span></div>
-      <div class="giftItem" onclick="sendGift('👑','Crown',10)"><span class="icon">👑</span>Crown<br><span class="price">★ 10</span></div>
-      <div class="giftItem" onclick="sendGift('🚗','Gari',50)"><span class="icon">🚗</span>Gari<br><span class="price">★ 50</span></div>
-      <div class="giftItem" onclick="sendGift('🏠','Nyumba',100)"><span class="icon">🏠</span>Nyumba<br><span class="price">★ 100</span></div>
+      <div class="giftItem" onclick="sendGiftKey('apple')"><span class="icon">🍎</span>Apple<br><span class="price" id="priceApple">★ 1</span></div>
+      <div class="giftItem" onclick="sendGiftKey('rose')"><span class="icon">🌹</span>Rose<br><span class="price" id="priceRose">★ 2</span></div>
+      <div class="giftItem" onclick="sendGiftKey('giftBox')"><span class="icon">🎁</span>Gift Box<br><span class="price" id="priceGiftBox">★ 5</span></div>
+      <div class="giftItem" onclick="sendGiftKey('crown')"><span class="icon">👑</span>Crown<br><span class="price" id="priceCrown">★ 10</span></div>
+      <div class="giftItem" onclick="sendGiftKey('car')"><span class="icon">🚗</span>Gari<br><span class="price" id="priceCar">★ 50</span></div>
+      <div class="giftItem" onclick="sendGiftKey('house')"><span class="icon">🏠</span>Nyumba<br><span class="price" id="priceHouse">★ 100</span></div>
     </div>
   </div>
 
   <div class="chatBar" id="chatBar">
     <button onclick="toggleGifts()" title="Tuma gift">🎁</button>
     <input id="chatInput" placeholder="💗 Andika ujumbe..." onkeydown="if(event.key==='Enter')sendMsg()">
-    <button id="micBtn" onclick="toggleRecord()" title="Voice message coin 2">🎤</button>
+    <button id="micBtn" onclick="toggleRecord()" title="Voice message">🎤</button>
     <button onclick="sendMsg()">➤</button>
   </div>
   <p class="small hidden" id="channelNote" style="text-align:center;padding:14px;background:#fff;margin:0">📢 Mmiliki wa channel tu ndiye anayepost hapa.</p>
@@ -247,7 +248,61 @@ let heartbeatStarted=false,recorder=null,recordChunks=[],recordStream=null;
 let pc=null,localStream=null,currentCallId=null,incomingCall=null,unsubCall=null,unsubCand=null;
 let callChargeTimer=null,callIsVideo=false;
 let privateIds=[],statuses=[],groups=[],channels=[];
-const BEI={voice:2,audio:2,video:3,status:1};
+let marketOpen=true,freeMode=false;
+let BEI={voice:2,audio:2,video:3,status:1};
+const GIFTS={
+  apple:{icon:"🍎",name:"Apple",price:1},
+  rose:{icon:"🌹",name:"Rose",price:2},
+  giftBox:{icon:"🎁",name:"Gift Box",price:5},
+  crown:{icon:"👑",name:"Crown",price:10},
+  car:{icon:"🚗",name:"Gari",price:50},
+  house:{icon:"🏠",name:"Nyumba",price:100}
+};
+function beiText(amount){
+  return (freeMode||amount===0)?"BURE":"coin "+amount;
+}
+function onyeshaBei(){
+  document.getElementById("priceApple").textContent=freeMode?"BURE":"★ "+GIFTS.apple.price;
+  document.getElementById("priceRose").textContent=freeMode?"BURE":"★ "+GIFTS.rose.price;
+  document.getElementById("priceGiftBox").textContent=freeMode?"BURE":"★ "+GIFTS.giftBox.price;
+  document.getElementById("priceCrown").textContent=freeMode?"BURE":"★ "+GIFTS.crown.price;
+  document.getElementById("priceCar").textContent=freeMode?"BURE":"★ "+GIFTS.car.price;
+  document.getElementById("priceHouse").textContent=freeMode?"BURE":"★ "+GIFTS.house.price;
+  document.getElementById("statusTextBtn").textContent="✍️ Status ya maneno "+(freeMode?"BURE":"★"+BEI.status);
+  document.getElementById("statusPhotoBtn").textContent="🖼️ Status ya picha "+(freeMode?"BURE":"★"+BEI.status);
+  document.getElementById("freeBanner").style.display=freeMode?"block":"none";
+  document.getElementById("priceInfo").innerHTML=freeMode
+    ?"🎉 Leo kila kitu ni BURE!"
+    :"Coin 1 = TZS 50<br>🎁 Gifts kuanzia coin "+GIFTS.apple.price+" • 🎤 Voice coin "+BEI.voice+" • ⭕ Status coin "+BEI.status+
+     "<br>📞 Audio coin "+BEI.audio+" / dakika 4 • 📹 Video coin "+BEI.video+" / dakika 4";
+}
+
+/* ---------- ADMIN: MARKET, BEI NA BURE ---------- */
+db.collection("settings").doc("app").onSnapshot(doc=>{
+  const data=doc.exists?doc.data():{};
+  marketOpen=data.marketOpen!==false;
+  freeMode=data.freeMode===true;
+  const p=data.prices||{};
+  if(p.voice!==undefined)BEI.voice=p.voice;
+  if(p.audio!==undefined)BEI.audio=p.audio;
+  if(p.video!==undefined)BEI.video=p.video;
+  if(p.status!==undefined)BEI.status=p.status;
+  if(p.apple!==undefined)GIFTS.apple.price=p.apple;
+  if(p.rose!==undefined)GIFTS.rose.price=p.rose;
+  if(p.giftBox!==undefined)GIFTS.giftBox.price=p.giftBox;
+  if(p.crown!==undefined)GIFTS.crown.price=p.crown;
+  if(p.car!==undefined)GIFTS.car.price=p.car;
+  if(p.house!==undefined)GIFTS.house.price=p.house;
+  const btn=document.getElementById("marketBtn");
+  btn.style.opacity=marketOpen?"1":"0.55";
+  btn.textContent=marketOpen?"🛒 TinTon Market":"🛠️ Market: Matengenezo";
+  onyeshaBei();
+});
+function funguaMarket(){
+  if(marketOpen)location.href="market.html";
+  else alert("🛠️ TinTon Market inafanyiwa matengenezo kwa sasa. Rudi baadaye kidogo.");
+}
+/* ---------- MWISHO ---------- */
 
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showAds(){
@@ -287,6 +342,7 @@ function rangiYaHali(p){
   return "black";
 }
 async function kataCoin(amount){
+  if(freeMode||amount===0)return true;
   const myRef=db.collection("chatProfiles").doc(myUid);
   try{
     await db.runTransaction(async tx=>{
@@ -460,7 +516,7 @@ async function mtoePrivate(uid,name){
   await db.collection("privateLinks").doc([myUid,uid].sort().join("_")).delete();
 }
 async function wekaStatus(data){
-  if(!confirm("Kuweka status ni coin 1. Iendelee?"))return;
+  if(!confirm("Kuweka status ni "+beiText(BEI.status)+". Iendelee?"))return;
   if(!await kataCoin(BEI.status))return;
   await db.collection("statuses").add({
     uid:myUid,name:myProfile.name,photo:myProfile.photo||"",
@@ -599,7 +655,7 @@ function openConversation(id,title,photo,place,canSend,showCalls,person){
       snap.forEach(d=>{
         const m=d.data(),mine=m.senderId===myUid?"me":"them";
         const jina=(!selected&&m.senderId!==myUid&&m.senderName)?`<span class="senderName">${esc(m.senderName)}</span>`:"";
-        if(m.type==="gift")box.innerHTML+=`<div class="msg giftMsg ${mine}">${jina}<span class="giftIcon">${esc(m.icon)}</span>${esc(m.giftName)}<br><span class="small">★ ${m.price} coin</span></div>`;
+        if(m.type==="gift")box.innerHTML+=`<div class="msg giftMsg ${mine}">${jina}<span class="giftIcon">${esc(m.icon)}</span>${esc(m.giftName)}<br><span class="small">${m.price===0?"BURE":"★ "+m.price+" coin"}</span></div>`;
         else if(m.type==="voice")box.innerHTML+=`<div class="msg ${mine}">${jina}🎤<br><audio controls src="${m.audio}"></audio></div>`;
         else box.innerHTML+=`<div class="msg ${mine}">${jina}${esc(m.text)}</div>`;
       });
@@ -646,16 +702,19 @@ function toggleGifts(){
   const box=document.getElementById("giftBox");
   box.style.display=box.style.display==="block"?"none":"block";
 }
-async function sendGift(icon,name,price){
-  if(!confirm("Utume gift ya "+name+" kwa coin "+price+"?"))return;
-  if(!await kataCoin(price))return;
+async function sendGiftKey(key){
+  const g=GIFTS[key]; if(!g)return;
+  if(!confirm("Utume gift ya "+g.name+" kwa "+beiText(g.price)+"?"))return;
+  if(!await kataCoin(g.price))return;
   document.getElementById("giftBox").style.display="none";
-  await tumaUjumbe({type:"gift",icon:icon,giftName:name,price:price});
+  await tumaUjumbe({type:"gift",icon:g.icon,giftName:g.name,price:freeMode?0:g.price});
 }
 async function toggleRecord(){
   const btn=document.getElementById("micBtn");
   if(recorder&&recorder.state==="recording"){recorder.stop();return;}
-  if(((myProfile&&myProfile.greenCoins)||0)<BEI.voice){alert("Voice message ni coin 2. Coin zako hazitoshi.");return;}
+  if(!freeMode&&((myProfile&&myProfile.greenCoins)||0)<BEI.voice){
+    alert("Voice message ni coin "+BEI.voice+". Coin zako hazitoshi.");return;
+  }
   try{recordStream=await navigator.mediaDevices.getUserMedia({audio:true});}
   catch(e){alert("Ruhusu microphone kwanza.");return;}
   recordChunks=[]; recorder=new MediaRecorder(recordStream);
@@ -700,7 +759,7 @@ function anzaKukataKilaDakika4(){
 async function startCall(video){
   if(!selected)return;
   const bei=video?BEI.video:BEI.audio;
-  if(!confirm((video?"Video":"Audio")+" call ni coin "+bei+" kwa dakika 4. Iendelee?"))return;
+  if(!confirm((video?"Video":"Audio")+" call ni "+beiText(bei)+(freeMode?"":" kwa dakika 4")+". Iendelee?"))return;
   if(!await kataCoin(bei))return;
   callIsVideo=video;
   document.getElementById("callScreen").style.display="block";
