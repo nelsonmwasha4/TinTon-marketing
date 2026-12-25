@@ -13,6 +13,7 @@ header b{font-size:20px}
 header small{display:block;opacity:.9}
 .back{background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:999px;padding:9px 14px;font-weight:bold;cursor:pointer}
 .marketBtn{margin-left:auto;background:#fff;border:none;color:#7b2ff7;border-radius:999px;padding:10px 14px;font-weight:bold;cursor:pointer;flex-shrink:0}
+.callBtn{background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:50%;width:44px;height:44px;font-size:19px;cursor:pointer;flex-shrink:0}
 .wrap{max-width:560px;margin:auto;padding:16px}
 .card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(255,46,136,.14);margin-bottom:16px}
 input{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radius:14px;font-size:16px;outline:none}
@@ -30,18 +31,20 @@ input:focus{border-color:#ff2e88}
 .person b{font-size:17px}
 .person p{margin:3px 0;color:#666;font-size:14px}
 .dot{width:13px;height:13px;border-radius:50%;background:#222;margin-left:auto;flex-shrink:0}
-.dot.purple{background:#8e24aa}
-.dot.green{background:#22c55e}
-.dot.black{background:#222}
+.dot.purple{background:#8e24aa}.dot.green{background:#22c55e}.dot.black{background:#222}
 .listBox{box-shadow:0 4px 18px rgba(255,46,136,.12);border-radius:18px;overflow:hidden}
 #chatScreen{display:none;flex-direction:column;height:100dvh}
 #messages{flex:1;overflow-y:auto;padding:16px;background:linear-gradient(180deg,#fff5fa,#f3e8ff)}
 .msg{max-width:78%;padding:12px 15px;border-radius:20px;margin:8px 0;line-height:1.4;word-wrap:break-word}
 .them{background:#fff;border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
 .me{background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
-.chatBar{display:flex;gap:9px;align-items:center;padding:12px;background:linear-gradient(135deg,#ff2e88,#7b2ff7)}
-.chatBar input{flex:1;margin:0;border:none;border-radius:999px;padding:14px 17px}
-.chatBar button{width:52px;height:52px;border:none;border-radius:50%;background:#fff;color:#ff2e88;font-size:21px;cursor:pointer;flex-shrink:0}
+.msg.giftMsg{background:linear-gradient(135deg,#fff3cd,#ffe3f1);color:#7b2ff7;text-align:center;font-weight:bold;border:2px solid #ffd3e8}
+.msg.giftMsg .giftIcon{display:block;font-size:72px;line-height:1.15}
+.msg audio{width:210px;max-width:100%}
+.chatBar{display:flex;gap:7px;align-items:center;padding:12px;background:linear-gradient(135deg,#ff2e88,#7b2ff7)}
+.chatBar input{flex:1;margin:0;border:none;border-radius:999px;padding:14px 17px;min-width:0}
+.chatBar button{width:48px;height:48px;border:none;border-radius:50%;background:#fff;color:#ff2e88;font-size:20px;cursor:pointer;flex-shrink:0}
+.chatBar button.recording{background:#e53935;color:#fff}
 .small{color:#777;font-size:13px}
 .hidden{display:none}
 .adSlot{display:none;background:linear-gradient(135deg,#fff3cd,#ffe3f1);border-bottom:2px dashed #ff2e88;text-align:center;padding:14px 16px;position:relative}
@@ -55,6 +58,18 @@ input:focus{border-color:#ff2e88}
 .coin.greenCoin{background:radial-gradient(circle at 35% 30%,#86efac,#22c55e 55%,#15803d);border:4px solid #16a34a;box-shadow:inset 0 0 0 3px #bbf7d0}
 .coin.goldCoin{background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 55%,#b45309);border:4px solid #d97706;box-shadow:inset 0 0 0 3px #fef3c7}
 .coinAmount{display:block;font-size:22px;margin-top:4px}
+#giftBox{display:none;background:#fff;padding:14px}
+.giftGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.giftItem{background:#fff5fa;border:2px solid #ffd3e8;border-radius:16px;padding:12px 6px;text-align:center;cursor:pointer;font-weight:bold}
+.giftItem:active{transform:scale(.96)}
+.giftItem .icon{display:block;font-size:44px}
+.giftItem .price{color:#16a34a;font-size:13px}
+#incoming{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#incoming .card{text-align:center;width:100%;max-width:360px}
+#callScreen{position:fixed;inset:0;background:#16051f;color:#fff;z-index:60;display:none;text-align:center}
+#remoteVideo{width:100%;height:76dvh;object-fit:cover;background:#2a0a3a}
+#localVideo{position:absolute;right:12px;top:12px;width:105px;border-radius:12px;border:2px solid #fff}
+#hangBtn{background:#e53935;color:#fff;border:none;border-radius:999px;padding:15px 30px;font-size:17px;font-weight:bold;cursor:pointer;margin-top:12px}
 </style>
 </head>
 <body>
@@ -65,11 +80,7 @@ input:focus{border-color:#ff2e88}
   <div><b>TinTon Chat</b><small id="myInfoTop">Inaunganisha...</small></div>
   <button class="marketBtn" onclick="location.href='market.html'">🛒 TinTon Market</button>
 </header>
-<div class="adSlot" id="adMain">
-  <span class="adLabel">TANGAZO</span><span class="adTimer"></span>
-  <b>📢 Nafasi ya Tangazo</b>
-  <p>Tangazo lako linaweza kuonekana hapa. Wasiliana na TinTon.</p>
-</div>
+<div class="adSlot" id="adMain"><span class="adLabel">TANGAZO</span><span class="adTimer"></span><b>📢 Nafasi ya Tangazo</b><p>Tangazo lako linaweza kuonekana hapa. Wasiliana na TinTon.</p></div>
 
 <div class="wrap">
   <div id="profileForm" class="card hidden">
@@ -84,6 +95,7 @@ input:focus{border-color:#ff2e88}
       <div class="coinBox"><div class="coin greenCoin">★</div>Coin za kijani<span class="coinAmount" id="greenCoins">0</span></div>
       <div class="coinBox"><div class="coin goldCoin">★</div>Gold<span class="coinAmount" id="goldCoins">0</span></div>
     </div>
+    <p class="small" style="text-align:center">Coin 1 = TZS 50<br>🎁 Gifts kuanzia coin 1 • 🎤 Voice coin 2<br>📞 Audio coin 2 / dakika 4 • 📹 Video coin 3 / dakika 4</p>
     <input id="myName" placeholder="👤 Jina lako">
     <input id="myCountry" placeholder="🌍 Nchi yako. Mfano: Tanzania">
     <input id="myRegion" placeholder="📍 Mkoa wako. Mfano: Kilimanjaro">
@@ -107,18 +119,40 @@ input:focus{border-color:#ff2e88}
   <header>
     <button class="back" onclick="closeChat()">⬅ Rudi</button>
     <img id="chatPhoto" src="logo.svg" alt="">
-    <div><b id="chatName"></b><small id="chatPlace"></small></div>
+    <div style="flex:1;min-width:0"><b id="chatName"></b><small id="chatPlace"></small></div>
+    <button class="callBtn" onclick="startCall(false)" title="Audio call coin 2">📞</button>
+    <button class="callBtn" onclick="startCall(true)" title="Video call coin 3">📹</button>
   </header>
-  <div class="adSlot" id="adChat">
-    <span class="adLabel">TANGAZO</span><span class="adTimer"></span>
-    <b>📢 Nafasi ya Tangazo</b>
-    <p>Tangazo lako linaweza kuonekana hapa. Wasiliana na TinTon.</p>
-  </div>
+  <div class="adSlot" id="adChat"><span class="adLabel">TANGAZO</span><span class="adTimer"></span><b>📢 Nafasi ya Tangazo</b><p>Tangazo lako linaweza kuonekana hapa. Wasiliana na TinTon.</p></div>
   <div id="messages"></div>
+
+  <div id="giftBox">
+    <p class="small" style="text-align:center;margin-top:0"><b>🎁 Chagua gift ya kumtumia</b></p>
+    <div class="giftGrid">
+      <div class="giftItem" onclick="sendGift('🍎','Apple',1)"><span class="icon">🍎</span>Apple<br><span class="price">★ 1</span></div>
+      <div class="giftItem" onclick="sendGift('🌹','Rose',2)"><span class="icon">🌹</span>Rose<br><span class="price">★ 2</span></div>
+      <div class="giftItem" onclick="sendGift('🎁','Gift Box',5)"><span class="icon">🎁</span>Gift Box<br><span class="price">★ 5</span></div>
+      <div class="giftItem" onclick="sendGift('👑','Crown',10)"><span class="icon">👑</span>Crown<br><span class="price">★ 10</span></div>
+      <div class="giftItem" onclick="sendGift('🚗','Gari',50)"><span class="icon">🚗</span>Gari<br><span class="price">★ 50</span></div>
+      <div class="giftItem" onclick="sendGift('🏠','Nyumba',100)"><span class="icon">🏠</span>Nyumba<br><span class="price">★ 100</span></div>
+    </div>
+  </div>
+
   <div class="chatBar">
+    <button onclick="toggleGifts()" title="Tuma gift">🎁</button>
     <input id="chatInput" placeholder="💗 Andika ujumbe..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button id="micBtn" onclick="toggleRecord()" title="Voice message coin 2">🎤</button>
     <button onclick="sendMsg()">➤</button>
   </div>
+</div>
+
+<div id="incoming"><div class="card"><h3 id="incomingText"></h3><button class="btn" onclick="acceptCall()">✅ Jibu</button><button class="btn" style="background:#e53935" onclick="rejectCall()">❌ Kataa</button></div></div>
+
+<div id="callScreen">
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <p id="callStatus">Inaunganisha...</p>
+  <button id="hangBtn" onclick="hangup()">📞 Kata Simu</button>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -135,7 +169,10 @@ firebase.initializeApp({
 });
 const db=firebase.firestore(),auth=firebase.auth();
 let myUid="",myProfile=null,people=[],selected=null,chatId="",unsubMsgs=null,myPhotoData="";
-let heartbeatStarted=false;
+let heartbeatStarted=false,recorder=null,recordChunks=[],recordStream=null;
+let pc=null,localStream=null,currentCallId=null,incomingCall=null,unsubCall=null,unsubCand=null;
+let callChargeTimer=null,callIsVideo=false;
+const BEI={voice:2,audio:2,video:3};
 
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showAds(){
@@ -146,8 +183,7 @@ function showAds(){
   const tick=setInterval(()=>{left--;timer.textContent=left;
     if(left<=0){clearInterval(tick);slot.style.display="none";}},1000);
 }
-setTimeout(showAds,10000);
-setInterval(showAds,180000);
+setTimeout(showAds,10000); setInterval(showAds,180000);
 
 function onyeshaCoin(){
   document.getElementById("greenCoins").textContent=((myProfile&&myProfile.greenCoins)||0).toLocaleString();
@@ -156,16 +192,13 @@ function onyeshaCoin(){
 function sikilizaProfileYangu(){
   db.collection("chatProfiles").doc(myUid).onSnapshot(doc=>{
     if(!doc.exists)return;
-    myProfile={...myProfile,...doc.data()};
-    onyeshaCoin();
+    myProfile={...myProfile,...doc.data()}; onyeshaCoin();
   });
 }
 function anzaHeartbeat(){
-  if(heartbeatStarted)return;
-  heartbeatStarted=true;
+  if(heartbeatStarted)return; heartbeatStarted=true;
   const ref=db.collection("chatProfiles").doc(myUid);
-  const tuma=()=>{ref.set({inApp:!document.hidden,
-    lastSeen:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});};
+  const tuma=()=>{ref.set({inApp:!document.hidden,lastSeen:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});};
   tuma(); setInterval(tuma,30000);
   document.addEventListener("visibilitychange",tuma);
   window.addEventListener("beforeunload",()=>{ref.set({inApp:false},{merge:true});});
@@ -177,6 +210,22 @@ function rangiYaHali(p){
   if(sekunde<900)return "green";
   return "black";
 }
+async function kataCoin(amount){
+  const myRef=db.collection("chatProfiles").doc(myUid);
+  try{
+    await db.runTransaction(async tx=>{
+      const doc=await tx.get(myRef);
+      const balance=(doc.data()&&doc.data().greenCoins)||0;
+      if(balance<amount)throw new Error("HAKUNA_COIN");
+      tx.update(myRef,{greenCoins:balance-amount});
+    });
+    return true;
+  }catch(e){
+    if(e.message==="HAKUNA_COIN")alert("Coin zako hazitoshi. Unahitaji coin "+amount+", una "+(((myProfile&&myProfile.greenCoins)||0))+".");
+    else alert("Imeshindikana: "+e.message);
+    return false;
+  }
+}
 auth.onAuthStateChanged(async user=>{
   if(!user){auth.signInAnonymously();return;}
   myUid=user.uid;
@@ -184,15 +233,14 @@ auth.onAuthStateChanged(async user=>{
   if(doc.exists){
     myProfile=doc.data();
     if(myProfile.greenCoins===undefined||myProfile.goldCoins===undefined){
-      await db.collection("chatProfiles").doc(myUid).set({
-        greenCoins:myProfile.greenCoins||0,goldCoins:myProfile.goldCoins||0},{merge:true});
+      await db.collection("chatProfiles").doc(myUid).set({greenCoins:myProfile.greenCoins||0,goldCoins:myProfile.goldCoins||0},{merge:true});
     }
     onyeshaCoin(); sikilizaProfileYangu(); anzaHeartbeat(); showFriends();
   }else{
     document.getElementById("myInfoTop").textContent="Public Friends";
     document.getElementById("profileForm").classList.remove("hidden");
   }
-  listenPeople();
+  listenPeople(); listenIncoming();
 });
 function listenPeople(){
   db.collection("chatProfiles").onSnapshot(snap=>{
@@ -233,8 +281,7 @@ async function saveProfile(){
   myProfile={...(myProfile||{}),name,country,region,
     photo:myPhotoData||(myProfile&&myProfile.photo)||"",
     greenCoins:(myProfile&&myProfile.greenCoins)||0,
-    goldCoins:(myProfile&&myProfile.goldCoins)||0,
-    inApp:true,
+    goldCoins:(myProfile&&myProfile.goldCoins)||0,inApp:true,
     lastSeen:firebase.firestore.FieldValue.serverTimestamp(),
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   try{
@@ -275,38 +322,180 @@ async function openChat(uid){
   document.getElementById("chatName").textContent=selected.name;
   document.getElementById("chatPlace").textContent="📍 "+selected.region+", "+selected.country;
   document.getElementById("messages").innerHTML="";
-  await db.collection("chats").doc(chatId).set(
-    {participants:[myUid,uid],updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await db.collection("chats").doc(chatId).set({participants:[myUid,uid],updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   if(unsubMsgs)unsubMsgs();
   unsubMsgs=db.collection("chats").doc(chatId).collection("messages")
     .orderBy("createdAt","asc").onSnapshot(snap=>{
-      const box=document.getElementById("messages");
-      box.innerHTML="";
+      const box=document.getElementById("messages"); box.innerHTML="";
       snap.forEach(d=>{
-        const m=d.data();
-        box.innerHTML+=`<div class="msg ${m.senderId===myUid?"me":"them"}">${esc(m.text)}</div>`;
+        const m=d.data(),mine=m.senderId===myUid?"me":"them";
+        if(m.type==="gift")box.innerHTML+=`<div class="msg giftMsg ${mine}"><span class="giftIcon">${esc(m.icon)}</span>${esc(m.giftName)}<br><span class="small">★ ${m.price} coin</span></div>`;
+        else if(m.type==="voice")box.innerHTML+=`<div class="msg ${mine}">🎤<br><audio controls src="${m.audio}"></audio></div>`;
+        else box.innerHTML+=`<div class="msg ${mine}">${esc(m.text)}</div>`;
       });
       box.scrollTop=box.scrollHeight;
     });
 }
 function closeChat(){
   if(unsubMsgs)unsubMsgs();
+  document.getElementById("giftBox").style.display="none";
   document.getElementById("chatScreen").style.display="none";
   document.getElementById("mainScreen").style.display="block";
 }
-async function sendMsg(){
-  const input=document.getElementById("chatInput");
-  const text=input.value.trim(); if(!text||!chatId)return;
-  input.value="";
+async function tumaUjumbe(data){
   const msgs=db.collection("chats").doc(chatId).collection("messages");
-  await msgs.add({text,senderId:myUid,
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await msgs.add({...data,senderId:myUid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   const snap=await msgs.orderBy("createdAt","asc").get();
   if(snap.size>=50){
     const batch=db.batch();
     snap.docs.slice(0,20).forEach(d=>batch.delete(d.ref));
     await batch.commit();
   }
+}
+async function sendMsg(){
+  const input=document.getElementById("chatInput");
+  const text=input.value.trim(); if(!text||!chatId)return;
+  input.value=""; await tumaUjumbe({type:"text",text});
+}
+function toggleGifts(){
+  const box=document.getElementById("giftBox");
+  box.style.display=box.style.display==="block"?"none":"block";
+}
+async function sendGift(icon,name,price){
+  if(!selected)return;
+  if(!confirm("Umtumie "+selected.name+" gift ya "+name+" kwa coin "+price+"?"))return;
+  if(!await kataCoin(price))return;
+  document.getElementById("giftBox").style.display="none";
+  await tumaUjumbe({type:"gift",icon:icon,giftName:name,price:price});
+}
+async function toggleRecord(){
+  const btn=document.getElementById("micBtn");
+  if(recorder&&recorder.state==="recording"){recorder.stop();return;}
+  if(((myProfile&&myProfile.greenCoins)||0)<BEI.voice){alert("Voice message ni coin 2. Coin zako hazitoshi.");return;}
+  try{recordStream=await navigator.mediaDevices.getUserMedia({audio:true});}
+  catch(e){alert("Ruhusu microphone kwanza.");return;}
+  recordChunks=[]; recorder=new MediaRecorder(recordStream);
+  recorder.ondataavailable=e=>recordChunks.push(e.data);
+  recorder.onstop=async()=>{
+    btn.classList.remove("recording"); btn.textContent="🎤";
+    recordStream.getTracks().forEach(t=>t.stop());
+    const blob=new Blob(recordChunks,{type:recorder.mimeType||"audio/webm"});
+    if(blob.size>700000){alert("Voice ni ndefu sana, rekodi fupi zaidi.");return;}
+    const reader=new FileReader();
+    reader.onload=async()=>{
+      if(!await kataCoin(BEI.voice))return;
+      await tumaUjumbe({type:"voice",audio:reader.result});
+    };
+    reader.readAsDataURL(blob);
+  };
+  recorder.start(); btn.classList.add("recording"); btn.textContent="⏹";
+  setTimeout(()=>{if(recorder&&recorder.state==="recording")recorder.stop();},30000);
+}
+function makePC(){
+  pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  pc.ontrack=e=>{
+    document.getElementById("remoteVideo").srcObject=e.streams[0];
+    document.getElementById("callStatus").textContent="Mnaongea";
+  };
+  return pc;
+}
+async function getCallMedia(video){
+  localStream=await navigator.mediaDevices.getUserMedia({video:video,audio:true});
+  document.getElementById("localVideo").srcObject=localStream;
+  document.getElementById("localVideo").style.display=video?"block":"none";
+  document.getElementById("remoteVideo").style.display=video?"block":"none";
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+}
+function anzaKukataKilaDakika4(){
+  clearInterval(callChargeTimer);
+  callChargeTimer=setInterval(async()=>{
+    const bei=callIsVideo?BEI.video:BEI.audio;
+    if(!await kataCoin(bei)){alert("Coin zimeisha, simu inakatwa.");hangup();}
+  },4*60*1000);
+}
+async function startCall(video){
+  if(!selected)return;
+  const bei=video?BEI.video:BEI.audio;
+  if(!confirm((video?"Video":"Audio")+" call ni coin "+bei+" kwa dakika 4. Iendelee?"))return;
+  if(!await kataCoin(bei))return;
+  callIsVideo=video;
+  document.getElementById("callScreen").style.display="block";
+  document.getElementById("callStatus").textContent="Inaita "+selected.name+"...";
+  makePC();
+  try{await getCallMedia(video);}
+  catch(e){alert("Ruhusu camera na microphone kwanza.");endCallLocal();return;}
+  const callRef=db.collection("calls").doc(); currentCallId=callRef.id;
+  pc.onicecandidate=e=>{if(e.candidate)callRef.collection("callerCandidates").add(e.candidate.toJSON());};
+  const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
+  await callRef.set({callerId:myUid,calleeId:selected.uid,
+    callerName:(myProfile&&myProfile.name)||"Rafiki",video:video,status:"ringing",
+    offer:{type:offer.type,sdp:offer.sdp},
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  unsubCall=callRef.onSnapshot(async d=>{
+    const data=d.data(); if(!data)return;
+    if(data.answer&&pc&&!pc.currentRemoteDescription){
+      await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+      anzaKukataKilaDakika4();
+    }
+    if(data.status==="ended"||data.status==="rejected")endCallLocal();
+  });
+  unsubCand=callRef.collection("calleeCandidates").onSnapshot(s=>{
+    s.docChanges().forEach(c=>{if(c.type==="added"&&pc)pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));});
+  });
+}
+function listenIncoming(){
+  db.collection("calls").where("calleeId","==",myUid).onSnapshot(snap=>{
+    snap.docChanges().forEach(c=>{
+      const data=c.doc.data();
+      const age=data.createdAt?Date.now()-data.createdAt.toMillis():0;
+      if(data.status==="ringing"&&!incomingCall&&age<60000){
+        incomingCall={id:c.doc.id,...data};
+        document.getElementById("incomingText").textContent=(data.video?"📹 ":"📞 ")+data.callerName+" anakupigia "+(data.video?"video":"audio");
+        document.getElementById("incoming").style.display="flex";
+        if(navigator.vibrate)navigator.vibrate([400,200,400]);
+      }
+      if(incomingCall&&c.doc.id===incomingCall.id&&data.status!=="ringing"){
+        incomingCall=null; document.getElementById("incoming").style.display="none";
+      }
+    });
+  });
+}
+async function acceptCall(){
+  if(!incomingCall)return;
+  document.getElementById("incoming").style.display="none";
+  callIsVideo=!!incomingCall.video;
+  document.getElementById("callScreen").style.display="block";
+  document.getElementById("callStatus").textContent="Inaunganisha...";
+  const callRef=db.collection("calls").doc(incomingCall.id); currentCallId=incomingCall.id;
+  makePC();
+  try{await getCallMedia(callIsVideo);}
+  catch(e){alert("Ruhusu camera na microphone kwanza.");rejectCall();endCallLocal();return;}
+  pc.onicecandidate=e=>{if(e.candidate)callRef.collection("calleeCandidates").add(e.candidate.toJSON());};
+  await pc.setRemoteDescription(new RTCSessionDescription(incomingCall.offer));
+  const answer=await pc.createAnswer(); await pc.setLocalDescription(answer);
+  await callRef.update({answer:{type:answer.type,sdp:answer.sdp},status:"accepted"});
+  unsubCand=callRef.collection("callerCandidates").onSnapshot(s=>{
+    s.docChanges().forEach(c=>{if(c.type==="added"&&pc)pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));});
+  });
+  unsubCall=callRef.onSnapshot(d=>{if(d.data()&&d.data().status==="ended")endCallLocal();});
+  incomingCall=null;
+}
+async function rejectCall(){
+  if(incomingCall)await db.collection("calls").doc(incomingCall.id).update({status:"rejected"});
+  incomingCall=null; document.getElementById("incoming").style.display="none";
+}
+async function hangup(){
+  if(currentCallId)await db.collection("calls").doc(currentCallId).update({status:"ended"});
+  endCallLocal();
+}
+function endCallLocal(){
+  clearInterval(callChargeTimer);
+  if(pc)pc.close(); pc=null;
+  if(localStream)localStream.getTracks().forEach(t=>t.stop());
+  if(unsubCall)unsubCall();
+  if(unsubCand)unsubCand();
+  currentCallId=null;
+  document.getElementById("callScreen").style.display="none";
 }
 </script>
 </body>
