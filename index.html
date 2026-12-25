@@ -20,9 +20,10 @@ input{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radiu
 input:focus{border-color:#ff2e88}
 .btn{width:100%;padding:15px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
 .btn.smallBtn{width:auto;padding:10px 16px;font-size:14px;margin-top:0}
+.btn.redBtn{background:#e53935}
 .photoPick{text-align:center;cursor:pointer}
 .photoPick img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#ffe3f1}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
 .tabs button{flex:1;padding:12px 4px;border:none;border-radius:999px;font-weight:bold;background:#ffe3f1;color:#c2186b;cursor:pointer;font-size:14px}
 .tabs button.on{background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff}
 .person{display:flex;align-items:center;gap:14px;background:#fff;padding:14px 16px;border-bottom:1px solid #ffe3f1;cursor:pointer}
@@ -85,6 +86,9 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
 #statusViewer{position:fixed;inset:0;background:#16051f;color:#fff;z-index:70;display:none;text-align:center;padding:24px}
 #statusViewer img{max-width:100%;max-height:70dvh;border-radius:16px}
 #statusViewer .bigText{font-size:30px;font-weight:bold;margin-top:30dvh;line-height:1.4}
+.codeBox{background:#fff5fa;border:2px dashed #ff2e88;border-radius:16px;padding:16px;text-align:center;margin:14px 0}
+.codeBox b{font-size:28px;letter-spacing:2px;color:#7b2ff7}
+.removeBtn{background:#ffe3f1;color:#c2186b;border:none;border-radius:999px;padding:9px 13px;font-weight:bold;cursor:pointer;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -98,20 +102,27 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
 <div class="adSlot" id="adMain"><span class="adLabel">TANGAZO</span><span class="adTimer"></span><b>📢 Nafasi ya Tangazo</b><p>Tangazo lako linaweza kuonekana hapa. Wasiliana na TinTon.</p></div>
 
 <div class="wrap">
-  <div class="tabs" id="mainTabs">
+  <div class="tabs">
     <button id="tabPublic" class="on" onclick="showTab('public')">🌍 Public</button>
     <button id="tabPrivate" onclick="showTab('private')">🔒 Private</button>
     <button id="tabProfile" onclick="showTab('profile')">👤 Profile</button>
   </div>
+  <button class="btn" style="margin:0 0 14px;background:#fff;color:#7b2ff7;border:2px solid #ffd3e8" onclick="tumaFeedback()">💬 Feedback: Tuambie maoni yako</button>
 
   <div id="profileForm" class="card hidden">
     <h2 style="margin-top:0">💗 Profile Yangu</h2>
-    <p class="small">Jaza taarifa zako ili marafiki wakuone. Namba yako ya simu haionekani kwa mtu, inatumika rafiki kukutafuta tu.</p>
+    <p class="small">Jaza taarifa zako ili marafiki wakuone.</p>
     <div class="photoPick" onclick="document.getElementById('photoInput').click()">
       <img id="photoPreview" src="logo.svg" alt="">
       <p><b>📷 Gusa hapa kupakia picha kutoka Gallery</b></p>
     </div>
     <input type="file" id="photoInput" accept="image/*" hidden onchange="pickPhoto(this)">
+    <div class="codeBox">
+      <p class="small" style="margin:0">🔑 Code yako ya Private</p>
+      <b id="myCode">Inatengenezwa...</b>
+      <p class="small">Mpe code hii mtu unayetaka akuingize kwenye Private yake. Usimpe mtu usiyemtaka.</p>
+      <button class="btn smallBtn" onclick="copyCode()">📋 Copy Code</button>
+    </div>
     <div id="wallet">
       <div class="coinBox"><div class="coin greenCoin">★</div>Coin za kijani<span class="coinAmount" id="greenCoins">0</span></div>
       <div class="coinBox"><div class="coin goldCoin">★</div>Gold<span class="coinAmount" id="goldCoins">0</span></div>
@@ -120,7 +131,6 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     <input id="myName" placeholder="👤 Jina lako">
     <input id="myCountry" placeholder="🌍 Nchi yako. Mfano: Tanzania">
     <input id="myRegion" placeholder="📍 Mkoa wako. Mfano: Kilimanjaro">
-    <input id="myPhone" type="tel" placeholder="📞 Namba yako ya simu. Mfano: 07XX XXX XXX">
     <button class="btn" onclick="saveProfile()">💾 Hifadhi Profile</button>
   </div>
 
@@ -139,11 +149,11 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     </div>
     <input type="file" id="statusPhotoInput" accept="image/*" hidden onchange="wekaStatusYaPicha(this)">
 
-    <h3 class="sec">➕ Ongeza Private Friend</h3>
+    <h3 class="sec">🔑 Ingiza Code ya Rafiki</h3>
     <div class="card">
-      <input id="friendPhone" type="tel" placeholder="📞 Namba ya simu ya rafiki yako">
-      <button class="btn" onclick="tumaOmbi()">📩 Tuma Ombi</button>
-      <div id="requestsBox"></div>
+      <p class="small" style="margin-top:0">Mwambie rafiki yako akupe code yake ya Private, iandike hapa, ataonekana kwenye Private yako.</p>
+      <input id="friendCode" placeholder="🔑 Mfano: TT-483921" style="text-transform:uppercase">
+      <button class="btn" onclick="ingizaCode()">🔓 Mwingize Private</button>
     </div>
 
     <h3 class="sec">🔒 Private Friends Wangu</h3>
@@ -175,6 +185,7 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     <button class="back" onclick="closeChat()">⬅ Rudi</button>
     <img id="chatPhoto" src="logo.svg" alt="">
     <div style="flex:1;min-width:0"><b id="chatName"></b><small id="chatPlace"></small></div>
+    <button class="callBtn" id="reportBtn" onclick="reportMtu()" title="Report">🚩</button>
     <button class="callBtn" id="audioCallBtn" onclick="startCall(false)" title="Audio call coin 2">📞</button>
     <button class="callBtn" id="videoCallBtn" onclick="startCall(true)" title="Video call coin 3">📹</button>
   </header>
@@ -194,7 +205,7 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
   </div>
 
   <div class="chatBar" id="chatBar">
-    <button id="giftBtn" onclick="toggleGifts()" title="Tuma gift">🎁</button>
+    <button onclick="toggleGifts()" title="Tuma gift">🎁</button>
     <input id="chatInput" placeholder="💗 Andika ujumbe..." onkeydown="if(event.key==='Enter')sendMsg()">
     <button id="micBtn" onclick="toggleRecord()" title="Voice message coin 2">🎤</button>
     <button onclick="sendMsg()">➤</button>
@@ -235,15 +246,10 @@ let myUid="",myProfile=null,people=[],selected=null,chatId="",unsubMsgs=null,myP
 let heartbeatStarted=false,recorder=null,recordChunks=[],recordStream=null;
 let pc=null,localStream=null,currentCallId=null,incomingCall=null,unsubCall=null,unsubCand=null;
 let callChargeTimer=null,callIsVideo=false;
-let privateIds=[],statuses=[],groups=[],channels=[],requests=[];
+let privateIds=[],statuses=[],groups=[],channels=[];
 const BEI={voice:2,audio:2,video:3,status:1};
 
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function safishaNamba(n){
-  let d=String(n||"").replace(/\D/g,"");
-  if(d.startsWith("0"))d="255"+d.slice(1);
-  return d;
-}
 function showAds(){
   const inChat=document.getElementById("chatScreen").style.display==="flex";
   const slot=document.getElementById(inChat?"adChat":"adMain");
@@ -257,6 +263,7 @@ setTimeout(showAds,10000); setInterval(showAds,180000);
 function onyeshaCoin(){
   document.getElementById("greenCoins").textContent=((myProfile&&myProfile.greenCoins)||0).toLocaleString();
   document.getElementById("goldCoins").textContent=((myProfile&&myProfile.goldCoins)||0).toLocaleString();
+  document.getElementById("myCode").textContent=(myProfile&&myProfile.code)||"Inatengenezwa...";
 }
 function sikilizaProfileYangu(){
   db.collection("chatProfiles").doc(myUid).onSnapshot(doc=>{
@@ -295,6 +302,37 @@ async function kataCoin(amount){
     return false;
   }
 }
+async function tengenezaCode(){
+  for(let i=0;i<10;i++){
+    const code="TT-"+Math.floor(100000+Math.random()*900000);
+    const snap=await db.collection("chatProfiles").where("code","==",code).get();
+    if(snap.empty)return code;
+  }
+  return "TT-"+Date.now().toString().slice(-6);
+}
+function copyCode(){
+  if(!myProfile||!myProfile.code)return;
+  if(navigator.clipboard)navigator.clipboard.writeText(myProfile.code);
+  alert("Code yako ni "+myProfile.code+". Imecopyiwa, mtumie rafiki yako.");
+}
+async function tumaFeedback(){
+  const text=prompt("💬 Andika maoni yako kuhusu TinTon:");
+  if(!text||!text.trim())return;
+  await db.collection("feedback").add({
+    uid:myUid,name:(myProfile&&myProfile.name)||"Mgeni",text:text.trim(),
+    createdMs:Date.now()});
+  alert("Asante! Maoni yako yamepokelewa. 💗");
+}
+async function reportMtu(){
+  if(!selected)return;
+  const sababu=prompt("🚩 Kwa nini unamreport "+selected.name+"? Andika sababu:");
+  if(!sababu||!sababu.trim())return;
+  await db.collection("reports").add({
+    reporterId:myUid,reporterName:myProfile.name,
+    reportedId:selected.uid,reportedName:selected.name,
+    reason:sababu.trim(),createdMs:Date.now()});
+  alert("Report yako imepokelewa. Asante kwa kutusaidia kuweka TinTon salama.");
+}
 function showTab(tab){
   if(!myProfile&&tab!=="profile"){alert("Jaza profile yako kwanza.");tab="profile";}
   document.getElementById("friendsArea").classList.toggle("hidden",tab!=="public");
@@ -312,8 +350,13 @@ auth.onAuthStateChanged(async user=>{
   const doc=await db.collection("chatProfiles").doc(myUid).get();
   if(doc.exists){
     myProfile=doc.data();
-    if(myProfile.greenCoins===undefined||myProfile.goldCoins===undefined){
-      await db.collection("chatProfiles").doc(myUid).set({greenCoins:myProfile.greenCoins||0,goldCoins:myProfile.goldCoins||0},{merge:true});
+    const updates={};
+    if(myProfile.greenCoins===undefined)updates.greenCoins=0;
+    if(myProfile.goldCoins===undefined)updates.goldCoins=0;
+    if(!myProfile.code)updates.code=await tengenezaCode();
+    if(Object.keys(updates).length){
+      await db.collection("chatProfiles").doc(myUid).set(updates,{merge:true});
+      myProfile={...myProfile,...updates};
     }
     onyeshaCoin(); sikilizaProfileYangu(); anzaHeartbeat();
     document.getElementById("myPhotoTop").src=myProfile.photo||"logo.svg";
@@ -336,11 +379,6 @@ function listenPrivate(){
   db.collection("privateLinks").where("users","array-contains",myUid).onSnapshot(snap=>{
     privateIds=[];
     snap.forEach(d=>{d.data().users.forEach(u=>{if(u!==myUid)privateIds.push(u);});});
-    renderPrivate();
-  });
-  db.collection("friendRequests").where("to","==",myUid).onSnapshot(snap=>{
-    requests=[];
-    snap.forEach(d=>{if(d.data().status==="pending")requests.push({id:d.id,...d.data()});});
     renderPrivate();
   });
   db.collection("statuses").orderBy("createdMs","desc").limit(100).onSnapshot(snap=>{
@@ -372,19 +410,15 @@ function renderPrivate(){
   });
   document.getElementById("statusRow").innerHTML=html;
 
-  document.getElementById("requestsBox").innerHTML=requests.map(r=>
-    `<div class="checkItem"><span style="flex:1">📩 <b>${esc(r.fromName)}</b> anataka kuwa private friend wako</span>
-     <button class="btn smallBtn" onclick="kubaliOmbi('${r.id}','${r.from}')">Kubali</button>
-     <button class="btn smallBtn" style="background:#e53935" onclick="kataaOmbi('${r.id}')">Kataa</button></div>`).join("");
-
   const marafiki=privateIds.map(mtu).filter(Boolean);
   document.getElementById("privateList").innerHTML=marafiki.length?marafiki.map(p=>
    `<div class="person" onclick="openChat('${p.uid}')">
       <img src="${p.photo||"logo.svg"}" alt="">
-      <div><b>${esc(p.name)}</b><p>📍 ${esc(p.region)}, ${esc(p.country)}</p></div>
+      <div style="flex:1"><b>${esc(p.name)}</b><p>📍 ${esc(p.region)}, ${esc(p.country)}</p></div>
       <span class="dot ${rangiYaHali(p)}"></span>
+      <button class="removeBtn" onclick="event.stopPropagation();mtoePrivate('${p.uid}','${esc(p.name)}')">🗑 Mtoe</button>
     </div>`).join("")
-   :`<div class="person"><div><b>Bado huna private friend</b><p>Mwongeze rafiki yako kwa namba yake ya simu hapo juu.</p></div></div>`;
+   :`<div class="person"><div><b>Bado huna private friend</b><p>Mwambie rafiki yako akupe code yake, iingize hapo juu.</p></div></div>`;
 
   document.getElementById("groupMembers").innerHTML=marafiki.length?marafiki.map(p=>
     `<label class="checkItem"><input type="checkbox" class="groupCheck" value="${p.uid}"> ${esc(p.name)}</label>`).join("")
@@ -407,26 +441,23 @@ function renderPrivate(){
     </div>`;}).join("")
    :`<div class="person"><div><b>Bado hakuna channel</b><p>Unda channel yako hapo chini.</p></div></div>`;
 }
-async function tumaOmbi(){
-  const phone=safishaNamba(document.getElementById("friendPhone").value);
-  if(phone.length<10){alert("Andika namba sahihi ya simu.");return;}
-  const snap=await db.collection("privatePhones").where("phone","==",phone).get();
-  if(snap.empty){alert("Namba hiyo haijasajiliwa TinTon bado. Mwambie rafiki yako ajaze namba yake kwenye Profile.");return;}
+async function ingizaCode(){
+  let code=document.getElementById("friendCode").value.trim().toUpperCase();
+  if(code&&!code.startsWith("TT-"))code="TT-"+code;
+  if(!code){alert("Andika code ya rafiki yako.");return;}
+  if(myProfile&&code===myProfile.code){alert("Hiyo ni code yako mwenyewe.");return;}
+  const snap=await db.collection("chatProfiles").where("code","==",code).get();
+  if(snap.empty){alert("Code hiyo haipo. Hakikisha umeiandika sawa.");return;}
   const rafikiUid=snap.docs[0].id;
-  if(rafikiUid===myUid){alert("Hiyo ni namba yako mwenyewe.");return;}
-  if(privateIds.includes(rafikiUid)){alert("Tayari ni private friend wako.");return;}
-  await db.collection("friendRequests").doc(myUid+"_"+rafikiUid).set({
-    from:myUid,to:rafikiUid,fromName:myProfile.name,status:"pending",
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  document.getElementById("friendPhone").value="";
-  alert("Ombi limetumwa. Akikubali, ataonekana kwenye Private Friends wako.");
+  const rafiki=snap.docs[0].data();
+  if(privateIds.includes(rafikiUid)){alert(rafiki.name+" tayari yuko kwenye Private yako.");return;}
+  await db.collection("privateLinks").doc([myUid,rafikiUid].sort().join("_")).set({users:[myUid,rafikiUid]});
+  document.getElementById("friendCode").value="";
+  alert("✅ "+rafiki.name+" ameongezwa kwenye Private yako.");
 }
-async function kubaliOmbi(id,from){
-  await db.collection("privateLinks").doc([myUid,from].sort().join("_")).set({users:[myUid,from]});
-  await db.collection("friendRequests").doc(id).update({status:"accepted"});
-}
-async function kataaOmbi(id){
-  await db.collection("friendRequests").doc(id).update({status:"rejected"});
+async function mtoePrivate(uid,name){
+  if(!confirm("Umtoe "+name+" kwenye Private yako? Hataona status zako tena."))return;
+  await db.collection("privateLinks").doc([myUid,uid].sort().join("_")).delete();
 }
 async function wekaStatus(data){
   if(!confirm("Kuweka status ni coin 1. Iendelee?"))return;
@@ -434,7 +465,7 @@ async function wekaStatus(data){
   await db.collection("statuses").add({
     uid:myUid,name:myProfile.name,photo:myProfile.photo||"",
     createdMs:Date.now(),...data});
-  alert("Status yako imewekwa, itaonekana masaa 24.");
+  alert("Status yako imewekwa, itaonekana masaa 24 kwa private friends wako.");
 }
 function wekaStatusYaManeno(){
   const text=prompt("Andika status yako:");
@@ -507,31 +538,28 @@ function pickPhoto(input){
   };
   reader.readAsDataURL(file);
 }
-async function jazaProfile(){
+function jazaProfile(){
   if(!myProfile)return;
   document.getElementById("myName").value=myProfile.name||"";
   document.getElementById("myCountry").value=myProfile.country||"";
   document.getElementById("myRegion").value=myProfile.region||"";
   if(myProfile.photo)document.getElementById("photoPreview").src=myProfile.photo;
   onyeshaCoin();
-  const simu=await db.collection("privatePhones").doc(myUid).get();
-  if(simu.exists)document.getElementById("myPhone").value=simu.data().phone;
 }
 async function saveProfile(){
   const name=document.getElementById("myName").value.trim();
   const country=document.getElementById("myCountry").value.trim();
   const region=document.getElementById("myRegion").value.trim();
-  const phone=safishaNamba(document.getElementById("myPhone").value);
   if(!name||!country||!region){alert("Tafadhali jaza jina, nchi na mkoa wako.");return;}
   myProfile={...(myProfile||{}),name,country,region,
     photo:myPhotoData||(myProfile&&myProfile.photo)||"",
+    code:(myProfile&&myProfile.code)||await tengenezaCode(),
     greenCoins:(myProfile&&myProfile.greenCoins)||0,
     goldCoins:(myProfile&&myProfile.goldCoins)||0,inApp:true,
     lastSeen:firebase.firestore.FieldValue.serverTimestamp(),
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   try{
     await db.collection("chatProfiles").doc(myUid).set(myProfile,{merge:true});
-    if(phone.length>=10)await db.collection("privatePhones").doc(myUid).set({phone:phone});
     onyeshaCoin(); sikilizaProfileYangu(); anzaHeartbeat();
     document.getElementById("myPhotoTop").src=myProfile.photo||"logo.svg";
     document.getElementById("myInfoTop").textContent=name+" • "+region+", "+country;
@@ -548,7 +576,7 @@ function renderPeople(){
       <span class="dot ${rangiYaHali(p)}"></span>
     </div>`).join("");
   document.getElementById("peopleNote").textContent=
-    list.length?"Gusa jina la mtu kuanza kuchati naye moja kwa moja."
+    list.length?"Hawa ni watu wote wenye TinTon. Gusa jina kuchati."
                :"Bado hakuna marafiki waliojisajili. Mtumie mtu link ya TinTon ajisajili, ataonekana hapa.";
 }
 function openConversation(id,title,photo,place,canSend,showCalls,person){
@@ -558,6 +586,7 @@ function openConversation(id,title,photo,place,canSend,showCalls,person){
   document.getElementById("chatPhoto").src=photo||"logo.svg";
   document.getElementById("chatName").textContent=title;
   document.getElementById("chatPlace").textContent=place;
+  document.getElementById("reportBtn").style.display=person?"block":"none";
   document.getElementById("audioCallBtn").style.display=showCalls?"block":"none";
   document.getElementById("videoCallBtn").style.display=showCalls?"block":"none";
   document.getElementById("chatBar").style.display=canSend?"flex":"none";
