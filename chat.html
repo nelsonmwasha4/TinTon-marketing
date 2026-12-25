@@ -21,6 +21,11 @@ button.gray{background:#777} button.red{background:#e53935}
 #callBox{position:fixed;inset:0;background:#000;color:#fff;z-index:99;text-align:center}
 #remoteVideo{width:100%;height:78vh;object-fit:cover;background:#222}
 #localVideo{position:absolute;right:12px;top:12px;width:110px;border-radius:10px;border:2px solid #fff}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%}
+.dot.purple{background:#8e24aa}
+.dot.green{background:#25d366}
+.dot.black{background:#222}
+#wallet{background:#fff8e1;padding:12px;border-radius:10px;margin:10px 0;font-weight:bold}
 </style>
 </head>
 <body>
@@ -40,6 +45,7 @@ button.gray{background:#777} button.red{background:#e53935}
 
 <div id="homeBox" class="box hidden">
 <h3 id="hello"></h3>
+<div id="wallet">🟢 Coin za kijani: <span id="greenCoins">0</span> &nbsp; 🟡 Gold: <span id="goldCoins">0</span></div>
 <button id="notifBtn" onclick="washaNotifications()">🔔 Washa Notifications</button>
 <button class="gray" onclick="logout()">Toka</button>
 <p id="notice"></p>
@@ -96,6 +102,7 @@ let pc=null, localStream=null, currentCallId=null, incomingCall=null;
 let unsubCall=null, unsubCand=null;
 let ringTimer=null, audioCtx=null;
 let msgListeners={};
+let myGreen=0, myGold=0;
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -184,6 +191,50 @@ function listenAllMessages(){
 }
 /* ---------- MWISHO WA NOTIFICATIONS ---------- */
 
+/* ---------- COIN NA HALI YA ONLINE ---------- */
+async function hakikishaMkoba(){
+  const ref = db.collection("users").doc(me.uid);
+  const doc = await ref.get();
+  const d = doc.data() || {};
+  const ongeza = {};
+  if(d.greenCoins === undefined) ongeza.greenCoins = 0;
+  if(d.goldCoins === undefined) ongeza.goldCoins = 0;
+  if(Object.keys(ongeza).length) await ref.set(ongeza,{merge:true});
+}
+
+function sikilizaMkoba(){
+  db.collection("users").doc(me.uid).onSnapshot(doc=>{
+    const d = doc.data() || {};
+    myGreen = d.greenCoins || 0;
+    myGold = d.goldCoins || 0;
+    $("greenCoins").textContent = myGreen.toLocaleString();
+    $("goldCoins").textContent = myGold.toLocaleString();
+  });
+}
+
+function anzaHeartbeat(){
+  const ref = db.collection("users").doc(me.uid);
+  const tuma = ()=>{
+    ref.set({online:true, inApp:!document.hidden,
+      lastSeen:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  };
+  tuma();
+  setInterval(tuma, 30000);
+  document.addEventListener("visibilitychange", tuma);
+  window.addEventListener("beforeunload", ()=>{
+    ref.set({inApp:false},{merge:true});
+  });
+}
+
+function rangiYaHali(u){
+  const mwisho = u.lastSeen ? u.lastSeen.toMillis() : 0;
+  const sekunde = (Date.now() - mwisho) / 1000;
+  if(u.inApp && sekunde < 70) return "purple";
+  if(sekunde < 900) return "green";
+  return "black";
+}
+/* ---------- MWISHO WA COIN ---------- */
+
 async function endelea(){
   const phone = normPhone($("phone").value);
   const pass  = $("password").value;
@@ -208,7 +259,7 @@ async function endelea(){
 }
 
 async function logout(){
-  if(me) await db.collection("users").doc(me.uid).update({online:false});
+  if(me) await db.collection("users").doc(me.uid).update({online:false, inApp:false});
   await auth.signOut();
   location.href = "index.html";
 }
@@ -229,11 +280,15 @@ auth.onAuthStateChanged(async user=>{
     myName = p.name || "Mtumiaji";
     myPhone = normPhone(p.phone || "");
     await ref.set({name:myName, phone:myPhone, phoneKey:myPhone, online:true,
+      greenCoins:0, goldCoins:0,
       lastSeen:firebase.firestore.FieldValue.serverTimestamp()});
   }
   $("authBox").classList.add("hidden");
   $("homeBox").classList.remove("hidden");
   $("hello").textContent = "Karibu, " + myName;
+  await hakikishaMkoba();
+  sikilizaMkoba();
+  anzaHeartbeat();
   updateNotifBtn();
   listenUsers(); listenIncoming(); listenAllMessages();
   if(targetPhone) openChatByPhone(targetPhone, targetName);
@@ -265,7 +320,7 @@ function listenUsers(){
       const u = d.data();
       const div = document.createElement("div");
       div.className = "user";
-      div.innerHTML = "<span><b>"+esc(u.name)+"</b><br>"+esc(u.phone||"")+"</span><span>"+(u.online?"🟢":"⚪")+"</span>";
+      div.innerHTML = "<span><b>"+esc(u.name)+"</b><br>"+esc(u.phone||"")+"</span><span class='dot "+rangiYaHali(u)+"'></span>";
       div.onclick = ()=>openChat(d.id,u);
       $("users").appendChild(div);
     });
