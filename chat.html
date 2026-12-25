@@ -146,7 +146,6 @@ function normPhone(p){
 }
 function esc(s){ const d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
 
-/* ---------- NOTIFICATIONS ---------- */
 function updateNotifBtn(){
   const b = $("notifBtn");
   if(!("Notification" in window)){ b.textContent = "🔕 Browser hii haiungi mkono notifications"; b.disabled = true; return; }
@@ -213,15 +212,12 @@ function listenAllMessages(){
     });
   });
 }
-/* ---------- MWISHO WA NOTIFICATIONS ---------- */
 
-/* ---------- PROFILE, COIN NA HALI YA ONLINE ---------- */
 function onyeshaProfile(){
   $("profileName").textContent = myName;
   $("profilePhone").textContent = myPhone;
   $("profileAvatar").textContent = (myName || "T").trim().charAt(0).toUpperCase();
 }
-
 async function hakikishaMkoba(){
   const ref = db.collection("users").doc(me.uid);
   const doc = await ref.get();
@@ -231,7 +227,6 @@ async function hakikishaMkoba(){
   if(d.goldCoins === undefined) ongeza.goldCoins = 0;
   if(Object.keys(ongeza).length) await ref.set(ongeza,{merge:true});
 }
-
 function sikilizaMkoba(){
   db.collection("users").doc(me.uid).onSnapshot(doc=>{
     const d = doc.data() || {};
@@ -241,7 +236,6 @@ function sikilizaMkoba(){
     $("goldCoins").textContent = myGold.toLocaleString();
   });
 }
-
 function anzaHeartbeat(){
   const ref = db.collection("users").doc(me.uid);
   const tuma = ()=>{
@@ -255,7 +249,6 @@ function anzaHeartbeat(){
     ref.set({inApp:false},{merge:true});
   });
 }
-
 function rangiYaHali(u){
   const mwisho = u.lastSeen ? u.lastSeen.toMillis() : 0;
   const sekunde = (Date.now() - mwisho) / 1000;
@@ -263,7 +256,6 @@ function rangiYaHali(u){
   if(sekunde < 900) return "green";
   return "black";
 }
-/* ---------- MWISHO WA PROFILE ---------- */
 
 async function endelea(){
   const phone = normPhone($("phone").value);
