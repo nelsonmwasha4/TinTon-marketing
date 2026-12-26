@@ -43,11 +43,24 @@ h3{color:#7b2ff7;margin:20px 0 10px}
 <div class="wrap">
   <div id="loginBox" class="card">
     <h3 style="margin-top:0">🔐 Ingia Admin</h3>
-    <input id="adminPass" type="password" placeholder="Password ya admin">
+    <input id="adminEmail" type="email" placeholder="Email ya admin" autocomplete="email">
+    <input id="adminPass" type="password" placeholder="Password ya admin" autocomplete="current-password"
+      onkeydown="if(event.key==='Enter')ingia()">
     <button class="btn" onclick="ingia()">Ingia</button>
+    <button class="btn darkBtn" onclick="sahauPassword()">Nimesahau password</button>
   </div>
 
   <div id="adminArea" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0">👑 Akaunti ya Admin</h3>
+      <p class="small" id="adminEmailText" style="text-align:center"></p>
+      <input id="passYaSasa" type="password" placeholder="Password ya sasa" autocomplete="current-password">
+      <input id="passMpya" type="password" placeholder="Password mpya" autocomplete="new-password">
+      <input id="passMpya2" type="password" placeholder="Rudia password mpya" autocomplete="new-password">
+      <button class="btn" onclick="badiliPassword()">🔑 Badili Password</button>
+      <button class="btn redBtn" onclick="toka()">🚪 Toka Admin</button>
+    </div>
+
     <div class="card">
       <h3 style="margin-top:0">🛒 TinTon Market</h3>
       <p class="stateText" id="marketState">Inapakia...</p>
@@ -107,7 +120,7 @@ h3{color:#7b2ff7;margin:20px 0 10px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const ADMIN_PASSWORD="tinton2026";
+const ADMIN_EMAIL="nelsonmwasha4@gmail.com";
 firebase.initializeApp({
   apiKey:"AIzaSyBGbaxQDmo_2eKlVt1rXssRcSwZgJs-qr4",
   authDomain:"tinton-market.firebaseapp.com",
@@ -117,20 +130,67 @@ firebase.initializeApp({
   appId:"1:172090648564:web:6218ad139ba3526f7dfba1"
 });
 const db=firebase.firestore(),auth=firebase.auth();
-auth.onAuthStateChanged(u=>{if(!u)auth.signInAnonymously();});
+let imepakia=false;
+auth.onAuthStateChanged(async user=>{
+  if(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("adminArea").classList.remove("hidden");
+    document.getElementById("adminEmailText").textContent="Umeingia kama "+user.email;
+    if(!imepakia){imepakia=true;pakiaYote();}
+  }else{
+    if(user)await auth.signOut();
+    document.getElementById("loginBox").classList.remove("hidden");
+    document.getElementById("adminArea").classList.add("hidden");
+  }
+});
+async function ingia(){
+  const email=document.getElementById("adminEmail").value.trim().toLowerCase();
+  const pass=document.getElementById("adminPass").value;
+  if(!email||!pass){alert("Jaza email na password.");return;}
+  if(email!==ADMIN_EMAIL){alert("Email hiyo si ya Admin.");return;}
+  try{
+    await auth.signInWithEmailAndPassword(email,pass);
+    document.getElementById("adminPass").value="";
+  }catch(err){
+    alert("Imeshindikana kuingia. Hakikisha email na password ni sahihi, na Email/Password imewashwa Firebase.");
+  }
+}
+async function sahauPassword(){
+  const email=document.getElementById("adminEmail").value.trim().toLowerCase()||ADMIN_EMAIL;
+  try{
+    await auth.sendPasswordResetEmail(email);
+    alert("📧 Tumetuma link ya kubadili password kwenye "+email+". Angalia inbox na spam.");
+  }catch(err){alert("Imeshindikana kutuma email: "+err.message);}
+}
+async function badiliPassword(){
+  const yaSasa=document.getElementById("passYaSasa").value;
+  const mpya=document.getElementById("passMpya").value;
+  const mpya2=document.getElementById("passMpya2").value;
+  if(!yaSasa||!mpya){alert("Jaza password ya sasa na mpya.");return;}
+  if(mpya.length<6){alert("Password mpya iwe na herufi 6 au zaidi.");return;}
+  if(mpya!==mpya2){alert("Password mpya hazifanani.");return;}
+  try{
+    const user=auth.currentUser;
+    const cred=firebase.auth.EmailAuthProvider.credential(user.email,yaSasa);
+    await user.reauthenticateWithCredential(cred);
+    await user.updatePassword(mpya);
+    document.getElementById("passYaSasa").value="";
+    document.getElementById("passMpya").value="";
+    document.getElementById("passMpya2").value="";
+    alert("✅ Password imebadilishwa. Mara nyingine ingia kwa password mpya.");
+  }catch(err){
+    alert("Imeshindikana. Hakikisha password ya sasa ni sahihi.");
+  }
+}
+async function toka(){
+  await auth.signOut();
+  location.reload();
+}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function tarehe(ms){return ms?new Date(ms).toLocaleString():"";}
 const usersMap={};
 function jinaLa(uid){return (usersMap[uid]&&usersMap[uid].name)||"mtumiaji";}
 
-function ingia(){
-  if(document.getElementById("adminPass").value!==ADMIN_PASSWORD){
-    alert("Password si sahihi.");return;
-  }
-  document.getElementById("loginBox").classList.add("hidden");
-  document.getElementById("adminArea").classList.remove("hidden");
-  pakiaYote();
-}
 async function badiliMarket(washa){
   await db.collection("settings").doc("app").set({marketOpen:washa},{merge:true});
   alert(washa?"✅ TinTon Market imewashwa. Watu wanaweza kuingia."
@@ -246,7 +306,7 @@ function pakiaYote(){
         <div class="actions">
           <button class="btn smallBtn greenBtn" onclick="ongezaCoin('${d.id}')">➕ Coin</button>
           <button class="btn smallBtn" onclick="kataCoin('${d.id}')">➖ Coin</button>
-          <button class="btn smallBtn ${u.banned?"greenBtn":"darkBtn"}" onclick="fungiaMtumiaji('${d.id}')">${u.banned?"🔓 Fungua":"🚫 Fungia"}</button>
+          <button class="btn smallBtn ${u.banned?"greenBtn":"darkBtn"}" onclick="fungiaMtumiaji('${d.id}')">${u.banned?"🔓 Fungua":"🚫 Fungua"}</button>
           <button class="btn smallBtn redBtn" onclick="futaMtumiaji('${d.id}')">🗑️ Futa</button>
         </div>
       </div>`;
