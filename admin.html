@@ -12,9 +12,10 @@ header{background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;padding:18p
 .card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(255,46,136,.14);margin-bottom:16px}
 input{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radius:14px;font-size:16px;outline:none}
 .btn{width:100%;padding:15px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
-.btn.smallBtn{width:auto;padding:9px 14px;font-size:13px;margin-top:0}
+.btn.smallBtn{width:auto;padding:9px 14px;font-size:13px;margin-top:0;white-space:nowrap}
 .btn.redBtn{background:#e53935}
 .btn.greenBtn{background:#22c55e}
+.btn.darkBtn{background:#374151}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .stat{background:#fff;border-radius:16px;padding:16px 6px;text-align:center;box-shadow:0 4px 18px rgba(255,46,136,.12)}
 .stat b{display:block;font-size:26px;color:#7b2ff7}
@@ -24,6 +25,8 @@ input{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radiu
 .item img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #ffb3d4}
 .item div{flex:1;min-width:0}
 .item p{margin:3px 0;color:#666;font-size:13px;word-wrap:break-word}
+.actions{display:flex;flex-direction:column;gap:6px}
+.bannedTag{color:#e53935;font-weight:bold;font-size:12px}
 .small{color:#777;font-size:13px}
 .hidden{display:none}
 h3{color:#7b2ff7;margin:20px 0 10px}
@@ -117,6 +120,8 @@ const db=firebase.firestore(),auth=firebase.auth();
 auth.onAuthStateChanged(u=>{if(!u)auth.signInAnonymously();});
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function tarehe(ms){return ms?new Date(ms).toLocaleString():"";}
+const usersMap={};
+function jinaLa(uid){return (usersMap[uid]&&usersMap[uid].name)||"mtumiaji";}
 
 function ingia(){
   if(document.getElementById("adminPass").value!==ADMIN_PASSWORD){
@@ -149,13 +154,64 @@ async function hifadhiBei(){
   }},{merge:true});
   alert("✅ Bei mpya zimehifadhiwa na zinaanza kutumika sasa.");
 }
-async function ongezaCoin(uid,name){
-  const kiasi=prompt("Ongeza coin ngapi kwa "+name+"? (Coin 1 = TZS 50)");
-  const n=parseInt(kiasi);
+async function ongezaCoin(uid){
+  const name=jinaLa(uid);
+  const aina=prompt("Ongeza coin gani kwa "+name+"?\n1 = Kijani\n2 = Gold","1");
+  if(!aina)return;
+  const n=parseInt(prompt("Ongeza coin ngapi? (Coin 1 = TZS 50)"));
   if(!n||n<=0)return;
+  const field=aina==="2"?"goldCoins":"greenCoins";
   await db.collection("chatProfiles").doc(uid).update({
-    greenCoins:firebase.firestore.FieldValue.increment(n)});
+    [field]:firebase.firestore.FieldValue.increment(n)});
   alert("✅ Coin "+n+" zimeongezwa kwa "+name+".");
+}
+async function kataCoin(uid){
+  const name=jinaLa(uid);
+  const aina=prompt("Kata coin gani kwa "+name+"?\n1 = Kijani\n2 = Gold","1");
+  if(!aina)return;
+  const n=parseInt(prompt("Kata coin ngapi?"));
+  if(!n||n<=0)return;
+  const field=aina==="2"?"goldCoins":"greenCoins";
+  const ref=db.collection("chatProfiles").doc(uid);
+  try{
+    await db.runTransaction(async t=>{
+      const snap=await t.get(ref);
+      if(!snap.exists)throw new Error("Mtumiaji hajapatikana.");
+      const sasa=snap.data()[field]||0;
+      if(sasa<n)throw new Error(name+" ana coin "+sasa+" tu, huwezi kukata "+n+".");
+      t.update(ref,{[field]:sasa-n});
+    });
+    alert("✅ Umekata coin "+n+" kwa "+name+".");
+  }catch(err){alert("Imeshindikana: "+err.message);}
+}
+async function fungiaMtumiaji(uid){
+  const name=jinaLa(uid);
+  const ref=db.collection("chatProfiles").doc(uid);
+  try{
+    const snap=await ref.get();
+    if(!snap.exists)return alert("Mtumiaji hajapatikana.");
+    if(snap.data().banned){
+      if(!confirm("Kumfungua "+name+" arudi kutumia app?"))return;
+      await ref.update({banned:false,bannedReason:""});
+      alert("🔓 "+name+" amefunguliwa, anaweza kutumia app tena.");
+    }else{
+      const sababu=prompt("Sababu ya kumfungia "+name+"?","Kuvunja sheria za app");
+      if(sababu===null)return;
+      await ref.update({banned:true,bannedReason:sababu,bannedAt:Date.now()});
+      alert("🚫 "+name+" amefungiwa. Akiingia app ataona akaunti yake imefungiwa.");
+    }
+  }catch(err){alert("Imeshindikana: "+err.message);}
+}
+async function futaMtumiaji(uid){
+  const name=jinaLa(uid);
+  if(!confirm("Kumfuta "+name+" kabisa ndani ya app?"))return;
+  if(!confirm("Una uhakika? Hii hairudishwi."))return;
+  try{
+    await db.collection("chatProfiles").doc(uid).delete();
+    const st=await db.collection("statuses").where("uid","==",uid).get();
+    for(const d of st.docs)await d.ref.delete();
+    alert("🗑️ "+name+" amefutwa ndani ya app.");
+  }catch(err){alert("Imeshindikana: "+err.message);}
 }
 async function futa(collection,id){
   if(!confirm("Uifute hii?"))return;
@@ -180,13 +236,19 @@ function pakiaYote(){
   db.collection("chatProfiles").onSnapshot(snap=>{
     let jumlaCoin=0,html="";
     snap.forEach(d=>{
-      const u=d.data(); jumlaCoin+=u.greenCoins||0;
+      const u=d.data(); usersMap[d.id]=u; jumlaCoin+=u.greenCoins||0;
       html+=`<div class="item">
         <img src="${u.photo||"logo.svg"}">
-        <div><b>${esc(u.name)}</b>
+        <div><b>${esc(u.name)}</b>${u.banned?' <span class="bannedTag">🚫 AMEFUNGIWA</span>':""}
         <p>📍 ${esc(u.region)}, ${esc(u.country)} • 🔑 ${esc(u.code||"-")}</p>
-        <p>★ Kijani ${u.greenCoins||0} • Gold ${u.goldCoins||0}</p></div>
-        <button class="btn smallBtn" onclick="ongezaCoin('${d.id}','${esc(u.name)}')">➕ Coin</button>
+        <p>★ Kijani ${u.greenCoins||0} • Gold ${u.goldCoins||0}</p>
+        ${u.banned?`<p>Sababu: ${esc(u.bannedReason||"-")}</p>`:""}</div>
+        <div class="actions">
+          <button class="btn smallBtn greenBtn" onclick="ongezaCoin('${d.id}')">➕ Coin</button>
+          <button class="btn smallBtn" onclick="kataCoin('${d.id}')">➖ Coin</button>
+          <button class="btn smallBtn ${u.banned?"greenBtn":"darkBtn"}" onclick="fungiaMtumiaji('${d.id}')">${u.banned?"🔓 Fungua":"🚫 Fungia"}</button>
+          <button class="btn smallBtn redBtn" onclick="futaMtumiaji('${d.id}')">🗑️ Futa</button>
+        </div>
       </div>`;
     });
     document.getElementById("statUsers").textContent=snap.size;
@@ -202,7 +264,10 @@ function pakiaYote(){
         <b>🚩 ${esc(r.reportedName)}</b>
         <p>Ameripotiwa na ${esc(r.reporterName)}: ${esc(r.reason)}</p>
         <p>${tarehe(r.createdMs)}</p></div>
-        <button class="btn smallBtn redBtn" onclick="futa('reports','${d.id}')">Futa</button>
+        <div class="actions">
+          ${r.reportedUid?`<button class="btn smallBtn darkBtn" onclick="fungiaMtumiaji('${r.reportedUid}')">🚫 Mfungie</button>`:""}
+          <button class="btn smallBtn redBtn" onclick="futa('reports','${d.id}')">Futa</button>
+        </div>
       </div>`;
     });
     document.getElementById("reportsBox").innerHTML=html||"Hakuna report. 🎉";
@@ -228,7 +293,7 @@ function pakiaYote(){
     groupsHtml="";
     snap.forEach(d=>{
       const g=d.data();
-      groupsHtml+=`<div class="item"><div><b>👥 ${esc(g.name)}</b><p>Wanachama ${g.members.length}</p></div>
+      groupsHtml+=`<div class="item"><div><b>👥 ${esc(g.name)}</b><p>Wanachama ${(g.members||[]).length}</p></div>
         <button class="btn smallBtn redBtn" onclick="futa('groups','${d.id}')">Futa</button></div>`;
     });
     onyesha();
