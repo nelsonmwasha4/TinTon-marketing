@@ -20,6 +20,7 @@ input{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radiu
 input:focus{border-color:#ff2e88}
 .btn{width:100%;padding:15px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
 .btn.smallBtn{width:auto;padding:10px 16px;font-size:14px;margin-top:0}
+.btn.redBtn{background:#e53935}
 .photoPick{text-align:center;cursor:pointer}
 .photoPick img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#ffe3f1}
 .tabs{display:flex;gap:8px;margin-bottom:10px}
@@ -36,12 +37,14 @@ input:focus{border-color:#ff2e88}
 .listBox{box-shadow:0 4px 18px rgba(255,46,136,.12);border-radius:18px;overflow:hidden;margin-bottom:16px}
 #chatScreen{display:none;flex-direction:column;height:100dvh}
 #messages{flex:1;overflow-y:auto;padding:16px;background:linear-gradient(180deg,#fff5fa,#f3e8ff)}
-.msg{max-width:78%;padding:12px 15px;border-radius:20px;margin:8px 0;line-height:1.4;word-wrap:break-word}
+.msg{max-width:78%;padding:12px 15px;border-radius:20px;margin:8px 0;line-height:1.4;word-wrap:break-word;position:relative}
 .them{background:#fff;border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
 .me{background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
 .msg.giftMsg{background:linear-gradient(135deg,#fff3cd,#ffe3f1);color:#7b2ff7;text-align:center;font-weight:bold;border:2px solid #ffd3e8}
 .msg.giftMsg .giftIcon{display:block;font-size:72px;line-height:1.15}
+.msg.deletedMsg{opacity:.65;font-style:italic}
 .msg audio{width:210px;max-width:100%}
+.delBtn{background:none;border:none;cursor:pointer;font-size:12px;opacity:.55;padding:2px 0 0 8px;float:right}
 .senderName{display:block;font-size:12px;font-weight:bold;color:#c2186b;margin-bottom:3px}
 .chatBar{display:flex;gap:7px;align-items:center;padding:12px;background:linear-gradient(135deg,#ff2e88,#7b2ff7)}
 .chatBar input{flex:1;margin:0;border:none;border-radius:999px;padding:14px 17px;min-width:0}
@@ -79,19 +82,39 @@ input:focus{border-color:#ff2e88}
 .statusItem span{display:block;font-size:12px;margin-top:4px;word-wrap:break-word}
 h3.sec{margin:18px 0 10px;color:#7b2ff7}
 .rowBtns{display:flex;gap:10px}
-.rowBtns .btn{flex:1}
+.rowBtns .btn{flex:1;padding-left:6px;padding-right:6px}
 .checkItem{display:flex;align-items:center;gap:10px;padding:10px;background:#fff5fa;border-radius:12px;margin:6px 0}
 .checkItem input{width:auto;margin:0}
 #statusViewer{position:fixed;inset:0;background:#16051f;color:#fff;z-index:70;display:none;text-align:center;padding:24px}
 #statusViewer img{max-width:100%;max-height:70dvh;border-radius:16px}
+#statusViewer video{max-width:100%;max-height:70dvh;border-radius:16px}
 #statusViewer .bigText{font-size:30px;font-weight:bold;margin-top:30dvh;line-height:1.4}
 .codeBox{background:#fff5fa;border:2px dashed #ff2e88;border-radius:16px;padding:16px;text-align:center;margin:14px 0}
 .codeBox b{font-size:28px;letter-spacing:2px;color:#7b2ff7}
 .removeBtn{background:#ffe3f1;color:#c2186b;border:none;border-radius:999px;padding:9px 13px;font-weight:bold;cursor:pointer;flex-shrink:0}
 #freeBanner{display:none;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;text-align:center;font-weight:bold;padding:13px;border-radius:999px;margin-bottom:14px}
+#bannedScreen{position:fixed;inset:0;background:#16051f;color:#fff;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#deleteBox{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:none;align-items:center;justify-content:center;padding:20px}
+#deleteBox .card{width:100%;max-width:340px;text-align:center}
 </style>
 </head>
 <body>
+
+<div id="bannedScreen">
+  <div style="font-size:70px">🚫</div>
+  <h2>Akaunti yako imefungiwa</h2>
+  <p id="bannedReason" style="opacity:.85"></p>
+  <p style="opacity:.6">Kama unaona umefungiwa kimakosa, wasiliana na Admin wa TinTon.</p>
+</div>
+
+<div id="deleteBox">
+  <div class="card">
+    <h3 style="margin-top:0">🗑️ Futa ujumbe?</h3>
+    <button class="btn" onclick="futaKwanguTu()">Futa kwangu tu</button>
+    <button class="btn redBtn hidden" id="futaKwaWoteBtn" onclick="futaKwaWote()">Futa kwa wote</button>
+    <button class="btn" style="background:#eee;color:#333" onclick="fungaDeleteBox()">Ghairi</button>
+  </div>
+</div>
 
 <div id="mainScreen">
 <header>
@@ -133,6 +156,7 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     <input id="myCountry" placeholder="🌍 Nchi yako. Mfano: Tanzania">
     <input id="myRegion" placeholder="📍 Mkoa wako. Mfano: Kilimanjaro">
     <button class="btn" onclick="saveProfile()">💾 Hifadhi Profile</button>
+    <button class="btn" id="soundBtn" style="background:#fff;color:#7b2ff7;border:2px solid #ffd3e8" onclick="badiliSauti()">🔊 Sauti: Imewashwa</button>
   </div>
 
   <div id="friendsArea" class="hidden">
@@ -145,10 +169,12 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     <h3 class="sec" style="margin-top:0">⭕ Status</h3>
     <div class="statusRow" id="statusRow"></div>
     <div class="rowBtns">
-      <button class="btn smallBtn" id="statusTextBtn" onclick="wekaStatusYaManeno()">✍️ Status ya maneno</button>
-      <button class="btn smallBtn" id="statusPhotoBtn" onclick="document.getElementById('statusPhotoInput').click()">🖼️ Status ya picha</button>
+      <button class="btn smallBtn" id="statusTextBtn" onclick="wekaStatusYaManeno()">✍️ Maneno</button>
+      <button class="btn smallBtn" id="statusPhotoBtn" onclick="document.getElementById('statusPhotoInput').click()">🖼️ Picha</button>
+      <button class="btn smallBtn" id="statusVideoBtn" onclick="document.getElementById('statusVideoInput').click()">🎥 Video</button>
     </div>
     <input type="file" id="statusPhotoInput" accept="image/*" hidden onchange="wekaStatusYaPicha(this)">
+    <input type="file" id="statusVideoInput" accept="video/*" hidden onchange="wekaStatusYaVideo(this)">
 
     <h3 class="sec">🔑 Ingiza Code ya Rafiki</h3>
     <div class="card">
@@ -214,9 +240,10 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
   <p class="small hidden" id="channelNote" style="text-align:center;padding:14px;background:#fff;margin:0">📢 Mmiliki wa channel tu ndiye anayepost hapa.</p>
 </div>
 
-<div id="statusViewer" onclick="this.style.display='none'">
+<div id="statusViewer" onclick="fungaStatus()">
   <p id="statusViewerName" style="font-weight:bold"></p>
   <img id="statusViewerImg" class="hidden" alt="">
+  <video id="statusViewerVideo" class="hidden" controls autoplay playsinline></video>
   <div class="bigText hidden" id="statusViewerText"></div>
   <p class="small" style="color:#ccc">Gusa popote kufunga</p>
 </div>
@@ -233,6 +260,7 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 firebase.initializeApp({
   apiKey:"AIzaSyBGbaxQDmo_2eKlVt1rXssRcSwZgJs-qr4",
@@ -242,7 +270,7 @@ firebase.initializeApp({
   messagingSenderId:"172090648564",
   appId:"1:172090648564:web:6218ad139ba3526f7dfba1"
 });
-const db=firebase.firestore(),auth=firebase.auth();
+const db=firebase.firestore(),auth=firebase.auth(),storage=firebase.storage();
 let myUid="",myProfile=null,people=[],selected=null,chatId="",unsubMsgs=null,myPhotoData="";
 let heartbeatStarted=false,recorder=null,recordChunks=[],recordStream=null;
 let pc=null,localStream=null,currentCallId=null,incomingCall=null,unsubCall=null,unsubCand=null;
@@ -268,14 +296,63 @@ function onyeshaBei(){
   document.getElementById("priceCrown").textContent=freeMode?"BURE":"★ "+GIFTS.crown.price;
   document.getElementById("priceCar").textContent=freeMode?"BURE":"★ "+GIFTS.car.price;
   document.getElementById("priceHouse").textContent=freeMode?"BURE":"★ "+GIFTS.house.price;
-  document.getElementById("statusTextBtn").textContent="✍️ Status ya maneno "+(freeMode?"BURE":"★"+BEI.status);
-  document.getElementById("statusPhotoBtn").textContent="🖼️ Status ya picha "+(freeMode?"BURE":"★"+BEI.status);
+  document.getElementById("statusTextBtn").textContent="✍️ Maneno "+(freeMode?"BURE":"★"+BEI.status);
+  document.getElementById("statusPhotoBtn").textContent="🖼️ Picha "+(freeMode?"BURE":"★"+BEI.status);
+  document.getElementById("statusVideoBtn").textContent="🎥 Video "+(freeMode?"BURE":"★"+BEI.status);
   document.getElementById("freeBanner").style.display=freeMode?"block":"none";
   document.getElementById("priceInfo").innerHTML=freeMode
     ?"🎉 Leo kila kitu ni BURE!"
     :"Coin 1 = TZS 50<br>🎁 Gifts kuanzia coin "+GIFTS.apple.price+" • 🎤 Voice coin "+BEI.voice+" • ⭕ Status coin "+BEI.status+
      "<br>📞 Audio coin "+BEI.audio+" / dakika 4 • 📹 Video coin "+BEI.video+" / dakika 4";
 }
+
+/* ---------- SAUTI ---------- */
+let sautiImewashwa=localStorage.getItem("tintonSauti")!=="off";
+let audioCtx=null,ringTimer=null;
+function onyeshaSautiBtn(){
+  document.getElementById("soundBtn").textContent=sautiImewashwa?"🔊 Sauti: Imewashwa":"🔇 Sauti: Imezimwa";
+}
+function badiliSauti(){
+  sautiImewashwa=!sautiImewashwa;
+  localStorage.setItem("tintonSauti",sautiImewashwa?"on":"off");
+  onyeshaSautiBtn();
+  if(sautiImewashwa)sautiYaUjumbe();
+}
+function andaaSauti(){
+  if(!audioCtx){
+    try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  }
+  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+}
+document.addEventListener("click",andaaSauti);
+function beep(freq,muda,kuchelewa){
+  if(!sautiImewashwa)return;
+  andaaSauti(); if(!audioCtx)return;
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.frequency.value=freq; osc.type="sine";
+  const t=audioCtx.currentTime+(kuchelewa||0);
+  gain.gain.setValueAtTime(0.25,t);
+  gain.gain.exponentialRampToValueAtTime(0.001,t+muda);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t+muda);
+}
+function sautiYaUjumbe(){
+  beep(880,0.15,0); beep(1320,0.2,0.13);
+  if(navigator.vibrate)navigator.vibrate(120);
+}
+function anzaMlio(){
+  simamishaMlio();
+  const lia=()=>{beep(1046,0.35,0);beep(1046,0.35,0.45);
+    if(navigator.vibrate)navigator.vibrate([400,200,400]);};
+  lia(); ringTimer=setInterval(lia,2000);
+}
+function simamishaMlio(){
+  if(ringTimer)clearInterval(ringTimer);
+  ringTimer=null;
+  if(navigator.vibrate)navigator.vibrate(0);
+}
+onyeshaSautiBtn();
+/* ---------- MWISHO SAUTI ---------- */
 
 /* ---------- ADMIN: MARKET, BEI NA BURE ---------- */
 db.collection("settings").doc("app").onSnapshot(doc=>{
@@ -320,9 +397,20 @@ function onyeshaCoin(){
   document.getElementById("goldCoins").textContent=((myProfile&&myProfile.goldCoins)||0).toLocaleString();
   document.getElementById("myCode").textContent=(myProfile&&myProfile.code)||"Inatengenezwa...";
 }
+function angaliaKufungiwa(data){
+  if(data&&data.banned){
+    document.getElementById("bannedReason").textContent="Sababu: "+(data.bannedReason||"Kuvunja sheria za app");
+    document.getElementById("bannedScreen").style.display="flex";
+    simamishaMlio();
+    return true;
+  }
+  document.getElementById("bannedScreen").style.display="none";
+  return false;
+}
 function sikilizaProfileYangu(){
   db.collection("chatProfiles").doc(myUid).onSnapshot(doc=>{
     if(!doc.exists)return;
+    if(angaliaKufungiwa(doc.data()))return;
     myProfile={...myProfile,...doc.data()}; onyeshaCoin();
   });
 }
@@ -385,7 +473,7 @@ async function reportMtu(){
   if(!sababu||!sababu.trim())return;
   await db.collection("reports").add({
     reporterId:myUid,reporterName:myProfile.name,
-    reportedId:selected.uid,reportedName:selected.name,
+    reportedId:selected.uid,reportedUid:selected.uid,reportedName:selected.name,
     reason:sababu.trim(),createdMs:Date.now()});
   alert("Report yako imepokelewa. Asante kwa kutusaidia kuweka TinTon salama.");
 }
@@ -406,6 +494,7 @@ auth.onAuthStateChanged(async user=>{
   const doc=await db.collection("chatProfiles").doc(myUid).get();
   if(doc.exists){
     myProfile=doc.data();
+    if(angaliaKufungiwa(myProfile)){sikilizaProfileYangu();return;}
     const updates={};
     if(myProfile.greenCoins===undefined)updates.greenCoins=0;
     if(myProfile.goldCoins===undefined)updates.goldCoins=0;
@@ -427,7 +516,7 @@ auth.onAuthStateChanged(async user=>{
 function listenPeople(){
   db.collection("chatProfiles").onSnapshot(snap=>{
     people=[];
-    snap.forEach(d=>{if(d.id!==myUid)people.push({uid:d.id,...d.data()});});
+    snap.forEach(d=>{if(d.id!==myUid&&!d.data().banned)people.push({uid:d.id,...d.data()});});
     renderPeople(); renderPrivate();
   },err=>{document.getElementById("peopleNote").textContent="Hitilafu: "+err.message;});
 }
@@ -462,7 +551,7 @@ function renderPrivate(){
   hai.forEach(s=>{if(!kwaMtu[s.uid])kwaMtu[s.uid]=s;});
   let html=`<div class="statusItem mine" onclick="wekaStatusYaManeno()"><img src="${myProfile.photo||"logo.svg"}"><span>➕ Status yangu</span></div>`;
   Object.values(kwaMtu).forEach(s=>{
-    html+=`<div class="statusItem" onclick="funguaStatus('${s.id}')"><img src="${s.photo||"logo.svg"}"><span>${s.uid===myUid?"Mimi":esc(s.name)}</span></div>`;
+    html+=`<div class="statusItem" onclick="funguaStatus('${s.id}')"><img src="${s.photo||"logo.svg"}"><span>${s.uid===myUid?"Mimi":esc(s.name)}${s.type==="video"?" 🎥":""}</span></div>`;
   });
   document.getElementById("statusRow").innerHTML=html;
 
@@ -516,12 +605,13 @@ async function mtoePrivate(uid,name){
   await db.collection("privateLinks").doc([myUid,uid].sort().join("_")).delete();
 }
 async function wekaStatus(data){
-  if(!confirm("Kuweka status ni "+beiText(BEI.status)+". Iendelee?"))return;
-  if(!await kataCoin(BEI.status))return;
+  if(!confirm("Kuweka status ni "+beiText(BEI.status)+". Iendelee?"))return false;
+  if(!await kataCoin(BEI.status))return false;
   await db.collection("statuses").add({
     uid:myUid,name:myProfile.name,photo:myProfile.photo||"",
     createdMs:Date.now(),...data});
   alert("Status yako imewekwa, itaonekana masaa 24 kwa private friends wako.");
+  return true;
 }
 function wekaStatusYaManeno(){
   const text=prompt("Andika status yako:");
@@ -544,32 +634,71 @@ function wekaStatusYaPicha(input){
   reader.readAsDataURL(file);
   input.value="";
 }
+function wekaStatusYaVideo(input){
+  const file=input.files[0]; input.value=""; if(!file)return;
+  const url=URL.createObjectURL(file);
+  const v=document.createElement("video");
+  v.preload="metadata"; v.src=url;
+  v.onloadedmetadata=async()=>{
+    URL.revokeObjectURL(url);
+    if(v.duration>60){
+      alert("Video ya status mwisho ni dakika 1. Yako ni sekunde "+Math.round(v.duration)+". Ikate kwanza.");
+      return;
+    }
+    if(!confirm("Kuweka status ya video ni "+beiText(BEI.status)+". Iendelee?"))return;
+    if(!await kataCoin(BEI.status))return;
+    alert("Video inapakiwa, subiri kidogo...");
+    try{
+      const ref=storage.ref("statuses/"+myUid+"/"+Date.now()+"_"+file.name);
+      await ref.put(file);
+      const link=await ref.getDownloadURL();
+      await db.collection("statuses").add({
+        uid:myUid,name:myProfile.name,photo:myProfile.photo||"",
+        type:"video",video:link,createdMs:Date.now()});
+      alert("✅ Status yako ya video imewekwa, itaonekana masaa 24.");
+    }catch(err){alert("Imeshindikana kupakia video: "+err.message);}
+  };
+  v.onerror=()=>{URL.revokeObjectURL(url);alert("Video hiyo haikusomeka. Jaribu nyingine.");};
+}
 function funguaStatus(id){
   const s=statuses.find(x=>x.id===id); if(!s)return;
   document.getElementById("statusViewerName").textContent=s.uid===myUid?"Status yangu":s.name;
   const img=document.getElementById("statusViewerImg");
+  const vid=document.getElementById("statusViewerVideo");
   const txt=document.getElementById("statusViewerText");
-  if(s.type==="image"){img.src=s.image;img.classList.remove("hidden");txt.classList.add("hidden");}
-  else{txt.textContent=s.text;txt.classList.remove("hidden");img.classList.add("hidden");}
+  img.classList.add("hidden"); vid.classList.add("hidden"); txt.classList.add("hidden");
+  vid.pause(); vid.removeAttribute("src");
+  if(s.type==="image"){img.src=s.image;img.classList.remove("hidden");}
+  else if(s.type==="video"){vid.src=s.video;vid.classList.remove("hidden");vid.play();}
+  else{txt.textContent=s.text;txt.classList.remove("hidden");}
   document.getElementById("statusViewer").style.display="block";
+}
+function fungaStatus(){
+  const vid=document.getElementById("statusViewerVideo");
+  vid.pause(); vid.removeAttribute("src");
+  document.getElementById("statusViewer").style.display="none";
 }
 async function undaGroup(){
   const name=document.getElementById("groupName").value.trim();
   if(!name){alert("Andika jina la group.");return;}
   const waliochaguliwa=[...document.querySelectorAll(".groupCheck:checked")].map(c=>c.value);
   if(!waliochaguliwa.length){alert("Chagua angalau private friend mmoja.");return;}
-  await db.collection("groups").add({name:name,members:[myUid,...waliochaguliwa],
-    createdBy:myUid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  document.getElementById("groupName").value="";
-  alert("Group limeundwa.");
+  try{
+    await db.collection("groups").add({name:name,members:[myUid,...waliochaguliwa],
+      createdBy:myUid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById("groupName").value="";
+    alert("Group limeundwa.");
+  }catch(err){alert("Imeshindikana kuunda group: "+err.message);}
 }
 async function undaChannel(){
   const name=document.getElementById("channelName").value.trim();
   if(!name){alert("Andika jina la channel.");return;}
-  await db.collection("channels").add({name:name,ownerId:myUid,ownerName:myProfile.name,
-    followers:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  document.getElementById("channelName").value="";
-  alert("Channel imeundwa.");
+  try{
+    await db.collection("channels").add({name:name,ownerId:myUid,ownerName:myProfile.name,
+      followers:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById("channelName").value="";
+    alert("Channel imeundwa.");
+  }catch(err){alert("Imeshindikana kuunda channel: "+err.message);}
 }
 async function followChannel(id,nafollow){
   await db.collection("channels").doc(id).update({
@@ -635,6 +764,36 @@ function renderPeople(){
     list.length?"Hawa ni watu wote wenye TinTon. Gusa jina kuchati."
                :"Bado hakuna marafiki waliojisajili. Mtumie mtu link ya TinTon ajisajili, ataonekana hapa.";
 }
+
+/* ---------- KUFUTA UJUMBE ---------- */
+let ujumbeWaKufuta=null;
+function chaguaKufuta(msgId,senderUid){
+  ujumbeWaKufuta=msgId;
+  document.getElementById("futaKwaWoteBtn").classList.toggle("hidden",senderUid!==myUid);
+  document.getElementById("deleteBox").style.display="flex";
+}
+function fungaDeleteBox(){
+  document.getElementById("deleteBox").style.display="none";
+  ujumbeWaKufuta=null;
+}
+async function futaKwanguTu(){
+  if(!ujumbeWaKufuta)return;
+  try{
+    await db.collection("chats").doc(chatId).collection("messages").doc(ujumbeWaKufuta)
+      .update({deletedFor:firebase.firestore.FieldValue.arrayUnion(myUid)});
+  }catch(err){alert("Imeshindikana kufuta: "+err.message);}
+  fungaDeleteBox();
+}
+async function futaKwaWote(){
+  if(!ujumbeWaKufuta)return;
+  try{
+    await db.collection("chats").doc(chatId).collection("messages").doc(ujumbeWaKufuta)
+      .update({deletedForAll:true,text:"",image:"",audio:"",icon:"",giftName:""});
+  }catch(err){alert("Imeshindikana kufuta: "+err.message);}
+  fungaDeleteBox();
+}
+/* ---------- MWISHO KUFUTA ---------- */
+
 function openConversation(id,title,photo,place,canSend,showCalls,person){
   selected=person||null; chatId=id;
   document.getElementById("mainScreen").style.display="none";
@@ -649,15 +808,25 @@ function openConversation(id,title,photo,place,canSend,showCalls,person){
   document.getElementById("channelNote").classList.toggle("hidden",canSend);
   document.getElementById("messages").innerHTML="";
   if(unsubMsgs)unsubMsgs();
+  let maraYaKwanza=true;
   unsubMsgs=db.collection("chats").doc(chatId).collection("messages")
     .orderBy("createdAt","asc").onSnapshot(snap=>{
+      if(!maraYaKwanza){
+        snap.docChanges().forEach(c=>{
+          if(c.type==="added"&&c.doc.data().senderId!==myUid)sautiYaUjumbe();
+        });
+      }
+      maraYaKwanza=false;
       const box=document.getElementById("messages"); box.innerHTML="";
       snap.forEach(d=>{
         const m=d.data(),mine=m.senderId===myUid?"me":"them";
+        if((m.deletedFor||[]).includes(myUid))return;
         const jina=(!selected&&m.senderId!==myUid&&m.senderName)?`<span class="senderName">${esc(m.senderName)}</span>`:"";
-        if(m.type==="gift")box.innerHTML+=`<div class="msg giftMsg ${mine}">${jina}<span class="giftIcon">${esc(m.icon)}</span>${esc(m.giftName)}<br><span class="small">${m.price===0?"BURE":"★ "+m.price+" coin"}</span></div>`;
-        else if(m.type==="voice")box.innerHTML+=`<div class="msg ${mine}">${jina}🎤<br><audio controls src="${m.audio}"></audio></div>`;
-        else box.innerHTML+=`<div class="msg ${mine}">${jina}${esc(m.text)}</div>`;
+        const del=m.deletedForAll?"":`<button class="delBtn" title="Futa" onclick="chaguaKufuta('${d.id}','${m.senderId}')">🗑️</button>`;
+        if(m.deletedForAll)box.innerHTML+=`<div class="msg deletedMsg ${mine}">${jina}🚫 Ujumbe huu umefutwa</div>`;
+        else if(m.type==="gift")box.innerHTML+=`<div class="msg giftMsg ${mine}">${del}${jina}<span class="giftIcon">${esc(m.icon)}</span>${esc(m.giftName)}<br><span class="small">${m.price===0?"BURE":"★ "+m.price+" coin"}</span></div>`;
+        else if(m.type==="voice")box.innerHTML+=`<div class="msg ${mine}">${del}${jina}🎤<br><audio controls src="${m.audio}"></audio></div>`;
+        else box.innerHTML+=`<div class="msg ${mine}">${del}${jina}${esc(m.text)}</div>`;
       });
       box.scrollTop=box.scrollHeight;
     });
@@ -764,6 +933,7 @@ async function startCall(video){
   callIsVideo=video;
   document.getElementById("callScreen").style.display="block";
   document.getElementById("callStatus").textContent="Inaita "+selected.name+"...";
+  anzaMlio();
   makePC();
   try{await getCallMedia(video);}
   catch(e){alert("Ruhusu camera na microphone kwanza.");endCallLocal();return;}
@@ -777,6 +947,7 @@ async function startCall(video){
   unsubCall=callRef.onSnapshot(async d=>{
     const data=d.data(); if(!data)return;
     if(data.answer&&pc&&!pc.currentRemoteDescription){
+      simamishaMlio();
       await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
       anzaKukataKilaDakika4();
     }
@@ -795,16 +966,18 @@ function listenIncoming(){
         incomingCall={id:c.doc.id,...data};
         document.getElementById("incomingText").textContent=(data.video?"📹 ":"📞 ")+data.callerName+" anakupigia "+(data.video?"video":"audio");
         document.getElementById("incoming").style.display="flex";
-        if(navigator.vibrate)navigator.vibrate([400,200,400]);
+        anzaMlio();
       }
       if(incomingCall&&c.doc.id===incomingCall.id&&data.status!=="ringing"){
         incomingCall=null; document.getElementById("incoming").style.display="none";
+        simamishaMlio();
       }
     });
   });
 }
 async function acceptCall(){
   if(!incomingCall)return;
+  simamishaMlio();
   document.getElementById("incoming").style.display="none";
   callIsVideo=!!incomingCall.video;
   document.getElementById("callScreen").style.display="block";
@@ -824,6 +997,7 @@ async function acceptCall(){
   incomingCall=null;
 }
 async function rejectCall(){
+  simamishaMlio();
   if(incomingCall)await db.collection("calls").doc(incomingCall.id).update({status:"rejected"});
   incomingCall=null; document.getElementById("incoming").style.display="none";
 }
@@ -832,6 +1006,7 @@ async function hangup(){
   endCallLocal();
 }
 function endCallLocal(){
+  simamishaMlio();
   clearInterval(callChargeTimer);
   if(pc)pc.close(); pc=null;
   if(localStream)localStream.getTracks().forEach(t=>t.stop());
